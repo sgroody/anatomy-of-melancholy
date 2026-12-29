@@ -36,6 +36,7 @@ from . import (
     gowland_notes,
     labyrinth,
     names,
+    parts,
     search,
     synopsis,
 )
@@ -223,6 +224,63 @@ def toc_html(book: Book, root: str, current: str | None, *, ids: bool, only: Pag
             f'<ol>{front}</ol></li>{parts}{back}</ol>')
 
 
+# What each leaf of the front matter is, in a few words, and what each Section treats: for the front page, the front
+# matter's own contents and the contents page (2026-12-29). Signposts, not text of Burton's.
+LEAVES = {
+    "argument": ("the engraving explained", "Verses on each panel of the engraved title page"),
+    "dedication": ("a dedication", "To George, Lord Berkeley, in Latin"),
+    "ad-librum": ("verses to his book", "Latin verses sending his book into the world"),
+    "abstract": ("a poem on melancholy", "A poem on the pleasures and torments of melancholy"),
+    "djr": ("the preface", "Burton’s great satirical preface, as Democritus Junior"),
+    "lectori": ("a warning to the reader", "A Latin warning to anyone inclined to mock"),
+    "heraclite": ("lines to Heraclitus", "Latin lines on weeping and laughing"),
+}
+PARTS = {"p1": "What melancholy is, with its causes and symptoms", "p2": "The cure of melancholy",
+         "p3": "Love-melancholy, jealousy and religious melancholy"}
+SECTIONS = {
+    "1.1": "Diseases, the body and the soul", "1.2": "Causes", "1.3": "Symptoms", "1.4": "What it leads to",
+    "2.1": "Cures in general", "2.2": "Diet, air, exercise, sleep and the passions", "2.3": "Consolations",
+    "2.4": "Medicines", "2.5": "Cures for each kind",
+    "3.1": "Love and its objects", "3.2": "Love-melancholy", "3.3": "Jealousy", "3.4": "Religious melancholy",
+}
+
+
+def contents_html(book: Book, root: str) -> str:
+    """The whole book on the contents page (owner, 2026-12-29): the front matter with a word on each leaf, then each
+    Partition as a list of its Sections, which open onto their Members and Subsections."""
+
+    def leaf(pg: Page, note: str) -> str:
+        return (f'<li><a href="{root}{pg.href}"><span class="toc-t">{pg.title_html}</span></a>'
+                f'<span class="ct-note">{esc(note)}</span></li>')
+
+    def section(sec: Page) -> str:
+        subs = sum(len(m.children) for m in sec.children)
+        members = "".join(
+            f'<li class="toc-g" id="toc-{attr(m.key)}"><span class="toc-gl">{esc(m.title)}</span><ol>'
+            + "".join(f'<li><a href="{root}{u.href}"><span class="toc-n">{esc(u.number)}</span> '
+                      f'<span class="toc-t">{u.title_html}</span></a></li>' for u in m.children)
+            + "</ol></li>" for m in sec.children)
+        what = f'<span class="ct-what">{esc(SECTIONS[sec.key])}</span>' if sec.key in SECTIONS else ""
+        return (f'<li><details class="ct-sec" id="toc-{attr(sec.key)}"><summary>'
+                f'<span class="ct-n">{esc(sec.title)}</span> {what} '
+                f'<span class="ct-c">{subs} chapter{"" if subs == 1 else "s"}</span></summary>'
+                f'<ol class="toc">{members}</ol></details></li>')
+
+    out = []
+    if front := [pg for pg in book.front if not pg.gowland]:
+        out.append('<section class="ct-part" id="toc-front"><h2>Front matter</h2><ol class="ct-leaves">'
+                   + "".join(leaf(pg, LEAVES.get(pg.key, ("", ""))[1]) for pg in front) + "</ol></section>")
+    for p in book.partitions:
+        out.append(f'<section class="ct-part" id="toc-{attr(p.key)}"><h2><a href="{root}{p.href}">{p.title_html}</a>'
+                   f'<span class="ct-note">{esc(PARTS.get(p.key, ""))}</span></h2>'
+                   f'<ol class="ct-secs">{"".join(section(s) for s in p.children)}</ol></section>')
+    if book.back:
+        out.append('<section class="ct-part" id="toc-back"><h2>Back matter</h2><ol class="ct-leaves">'
+                   + "".join(leaf(pg, "Burton’s own alphabetical table of 1624" if pg.key == "table" else "")
+                             for pg in book.back) + "</ol></section>")
+    return "".join(out)
+
+
 # ---------------------------------------------------------------- about page data
 def machine_labels() -> dict:
     """Who made the machine-produced records, read from the layers (never hard-coded)."""
@@ -314,7 +372,7 @@ def build(units: list[str] | None, *, profile: str) -> dict:
         # A by default (owner, 2026-11-19), B and D for comparison on the real pages (?fm=B, ?fm=D; edition.js)
         roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
         fronts = [fp for fp in book.front if not fp.gowland]
-        items = "".join(f'<li><a href="../{attr(fp.key)}/" title="{attr(fp.title)}"'
+        items = "".join(f'<li><a href="../{attr(fp.key)}/" title="{attr(LEAVES.get(fp.key, ("", fp.title))[1])}"'
                         f'{' aria-current="page"' if fp.key == current else ""}><span class="fn-n">{roman[i]}</span> '
                         f'<span class="fn-t">{fp.title_html}</span></a></li>' for i, fp in enumerate(fronts))
         return Markup(f'<nav class="front-nav" aria-label="The front matter"><ol>{items}</ol></nav>')
@@ -374,6 +432,7 @@ def build(units: list[str] | None, *, profile: str) -> dict:
             of = esc(pt.title.removeprefix("The "))
             body = (f'<section class="part-syn" aria-label="Burton’s synopsis of the {of}">'
                     f'{synopsis.front_html([(pt.key, pt.title, tree)], "../", shown_titles)}</section>\n' + body)
+        body, counts["parts"] = parts.split(body)  # a long page is laid out as the reader comes to it
         report["units"][unit] = counts
         shown_notes.update(re.findall(r'<span class="sidenote" id="([^"]+)"', body))  # restored ones: "sidenote sn-…"
         words = words_by_unit[unit]
@@ -508,12 +567,15 @@ def build(units: list[str] | None, *, profile: str) -> dict:
     # the contents page: what the front page held until the owner made it one clear way in (2026-12-29)
     page("contents", "contents/index.html", "contents.html", page=book.pages["contents"], crumbs=[],
          title="Contents", description="The contents, celebrated passages and synopses of The Anatomy of Melancholy",
-         contents=Markup(toc_html(book, "../", None, ids=True)), synopses=synopses,
+         contents=Markup(contents_html(book, "../")), synopses=synopses,
          florilegium=Markup(flor) if flor else None, has_sortes=bool(s_pool))
     pages["index.html"] = jenv.get_template("home.html").render(
         root="", profile=profile, key="home", crumbs=[], prev=None, next=book.pages[book.order[0]],
         toc=Markup(""), frontispiece=front, front_map=front_map,
-        argument=book.pages.get("argument"), dedication=book.pages.get("dedication"), stanzas=stanzas,
+        argument=book.pages.get("argument"), stanzas=stanzas,
+        enter=book.pages.get("djr") or next(iter(book.front), None),
+        leaves=[{"href": pg.href, "title": pg.title, "short": LEAVES[pg.key][0]} for pg in book.front
+                if pg.key in LEAVES and pg.key != "djr"],
         synopses=synopses, florilegium=bool(flor), has_sortes=bool(s_pool),
         title="The Anatomy of Melancholy",
         description="A reading edition of Robert Burton’s Anatomy of Melancholy")

@@ -178,10 +178,13 @@ def test_r10_ab_picks_templates_and_glossary_chips():
     assert home_tpl.index('class="front-intro"') < home_tpl.index("front-enter") < home_tpl.index('class="front-foot"')
     for gone in ("Florilegium", "fi-part", "front-syn", "fb-q"):
         assert gone not in home_tpl
-    for link in ('href="contents/"', 'href="contents/#synopses"', 'href="contents/#passages"', 'href="about/"'):
+    for link in ('href="contents/"', 'href="contents/#synopses"', 'href="contents/#passages"', 'href="about/"',
+                 'class="front-leaves"'):
         assert link in home_tpl
     contents_tpl = (tpls / "contents.html").read_text(encoding="utf-8")
-    assert contents_tpl.index('id="passages"') < contents_tpl.index('id="synopses"') < contents_tpl.index('id="whole"')
+    # the book itself first (owner, 2026-12-29); the saved-place ribbon looks for .contents-all > nav
+    assert contents_tpl.index('id="whole"') < contents_tpl.index('id="passages"') < contents_tpl.index('id="synopses"')
+    assert '<div class="contents-all" id="whole"><nav' in contents_tpl
     about_praise = (tpls / "about.html").read_text(encoding="utf-8")
     assert "Nicholas Lezard" in about_praise and "Thomas Fuller" in about_praise
     assert '<a href="{{ root }}authors/">Sources</a>' in base_tpl
@@ -200,13 +203,14 @@ def test_r10_ab_picks_templates_and_glossary_chips():
 
     # The options in three tabs (owner, 2026-12-28)
     opt_tpl = (paths.ROOT / "burton" / "site" / "templates" / "options.html").read_text(encoding="utf-8")
-    for ctrl in ('name="spacing"', 'name="calm"', 'name="cleanProse"', 'name="hairline"'):
+    for ctrl in ('name="spacing"', 'name="nOwn"', 'name="hairline"'):
         assert ctrl in opt_tpl
+    for gone in ("calm", "cleanProse", "textonly", "cites", "gowland"):  # the views do their work (2026-12-29)
+        assert f'name="{gone}"' not in opt_tpl
     assert opt_tpl.count('role="tab"') == 3 and opt_tpl.count('role="tabpanel"') == 3
 
-    # AB-8 A: Self-demonstrating About essay with public/private safety
+    # About: no text of Gowland's shown as an example
     about_tpl = (paths.ROOT / "burton" / "site" / "templates" / "about.html").read_text(encoding="utf-8")
-    assert "about-essay" in about_tpl
     assert 'data-resp="gowland"' not in about_tpl
     assert "calm Tufte" not in about_tpl
 

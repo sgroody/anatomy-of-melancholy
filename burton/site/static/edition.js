@@ -9,14 +9,16 @@ const wide = window.matchMedia("(min-width: 1100px)");
 const twoSide = window.matchMedia("(min-width: 1380px)"); // room for a margin on each side (R3)
 // the margins are in use: a wide window, and no facing translation taking their room (stage 4)
 const isWide = () => wide.matches && !body.classList.contains("facing-on");
-const DEFAULTS = { mode: "gloss", theme: "auto", size: "m", spacing: "book", gowland: false, pages: false, order: "default", cites: false, glosses: false,
+const DEFAULTS = { mode: "gloss", theme: "auto", size: "m", spacing: "book", pages: false, order: "default", glosses: false,
   latin: "oxblood", laLight: "#7a2230", laDark: "#e0c27a", // the colour of the Latin (round 5, F2)
-  calm: false, cleanProse: false, hairline: true,
-  textonly: false, // the text as printed, with Burton's own notes only (owner, 2026-11-18; his notes kept 2026-11-20)
+  hairline: true,
+  // how much the page shows (owner, 2026-12-29): "full" everything in the margins; "quiet" Burton's notes and the
+  // translations a reader needs, the rest on a click; "print" the text as printed, with his own notes only
+  view: "full",
   // the margin's notes, each source on or off (owner, 2026-11-20); nCites off puts Burton's own citations back in the line;
   // the notes restored from Democritus Minor's edition start off (owner, 2026-11-20)
-  nBurton: true, nRestored: false, nGowland: true, nTrans: true, nCites: true, nKjv: true, v: 2 };
-const NOTE_SOURCES = { nBurton: "burton", nRestored: "restored", nGowland: "gowland", nTrans: "trans", nCites: "cites",
+  nBurton: true, nRestored: false, nGowland: true, nTrans: true, nOwn: true, nCites: true, nKjv: true, v: 3 };
+const NOTE_SOURCES = { nBurton: "burton", nRestored: "restored", nGowland: "gowland", nTrans: "trans", nOwn: "own", nCites: "cites",
   nKjv: "kjv" };
 // Translation sources, first shown first (SPEC §6.3). Gowland's exist in the private build only, and
 // come first there (owner, 2026-11-03); "gowland" is kept as an alias for settings saved before that.
@@ -36,16 +38,26 @@ function save(s) {
 
 // which source a margin note is from, for the switches above (the class names are the build's)
 const noteSource = (n) => n.classList.contains("sn-restored") ? "restored" : n.classList.contains("sidenote") ? "burton"
-  : n.classList.contains("mn-gw") ? "gowland" : n.matches(".mn-tr, .mn-own") ? "trans" : n.classList.contains("mn-ic") ? "cites"
+  : n.classList.contains("mn-gw") ? "gowland" : n.classList.contains("mn-tr") ? "trans" : n.classList.contains("mn-own") ? "own" : n.classList.contains("mn-ic") ? "cites"
   : "other";
-const settings = Object.assign({}, DEFAULTS, load());
+const saved = load();
+const settings = Object.assign({}, DEFAULTS, saved);
 // settings saved before 2026-11-20: "Hide in-line citations" now means Burton's own citations in the line, and "Only
 // Gowland's notes" is the margin with every other source switched off
 if (settings.hideic) settings.nCites = false;
 if (settings.onlygw) Object.assign(settings, { nBurton: false, nRestored: false, nTrans: false, nCites: false, nKjv: false });
-delete settings.hideic; delete settings.onlygw;
 // settings saved before v2 stored the old default for the restored notes (on); the new default stands once
-if ((settings.v || 1) < 2) { settings.nRestored = false; settings.v = 2; }
+if ((saved.v || 1) < 2) settings.nRestored = false;
+// v3 (2026-12-29): the three views take in "as printed"; Burton's own translations have a switch of their own; and the
+// choices the views made redundant are gone, so that none is left on with nothing to turn it off
+if ((saved.v || 1) < 3) {
+  if (saved.textonly) settings.view = "print";
+  if (saved.nTrans === false) settings.nOwn = false;
+  if (saved.cites) settings.nCites = false;
+}
+for (const k of ["hideic", "onlygw", "textonly", "calm", "cleanProse", "cites", "gowland"]) delete settings[k];
+if (!["full", "quiet", "print"].includes(settings.view)) settings.view = "full";
+settings.v = DEFAULTS.v;
 
 // the page's number in the top left corner: A beside the contents in the running head (the default), B in the window's
 // corner as Burton's own heads print it, following the reader down; ?uid=B to compare, ?uid=A back (owner, 2026-11-20)
@@ -85,9 +97,15 @@ if ((settings.v || 1) < 2) { settings.nRestored = false; settings.v = 2; }
 })();
 
 let applyDone = false, pendingAnchor = null;
+function keepPlace() { // only if the line moved: any scroll by script stops one the reader has under way
+  const by = pendingAnchor.el.getBoundingClientRect().top - pendingAnchor.top;
+  if (Math.abs(by) >= 1) window.scrollBy(0, by);
+  pendingAnchor = null;
+}
 function topAnchor() {
   if (!article || window.scrollY <= 80) return null;
   for (const el of article.querySelectorAll("p[id], h2[id], blockquote[id], .lg[id]")) {
+    if (!isLive(el)) continue;
     const r = el.getBoundingClientRect();
     if (r.bottom > 48) return { el, top: r.top };
   }
@@ -98,7 +116,7 @@ function apply() {
   const snap = applyDone ? topAnchor() : null;
   body.classList.remove("mode-gloss", "mode-interlinear", "mode-english");
   // nothing but the text: the original as printed, whatever the other options say (owner, 2026-11-19)
-  const bare = !!settings.textonly;
+  const bare = settings.view === "print";
   body.classList.add(`mode-${bare ? "gloss" : settings.mode}`);
   if (settings.theme === "auto") delete html.dataset.theme;
   else html.dataset.theme = settings.theme;
@@ -110,16 +128,15 @@ function apply() {
   else html.dataset.latin = settings.latin;
   html.style.setProperty("--la-c-light", settings.laLight);
   html.style.setProperty("--la-c-dark", settings.laDark);
-  body.classList.toggle("show-gowland", !bare && !!settings.gowland);
   body.classList.toggle("show-pages", !bare && !!settings.pages);
-  body.classList.toggle("show-abbr", bare || !!settings.cites); // "Burton's abbreviations" in place of the expansions
+  body.classList.toggle("show-abbr", bare || !settings.nCites); // Burton's abbreviations in place of the expansions
   body.classList.toggle("show-glosses", !bare && !!settings.glosses);
-  body.classList.toggle("calm-margins", !bare && !!settings.calm);
-  body.classList.toggle("clean-prose", !bare && !!settings.cleanProse);
   body.classList.toggle("no-hairline", bare || !settings.hairline);
   for (const [k, cls] of Object.entries(NOTE_SOURCES)) body.classList.toggle(`no-${cls}`, !bare && !settings[k]);
-  body.classList.toggle("text-only", !!settings.textonly);
-  document.querySelectorAll(".print-toggle").forEach((b) => b.setAttribute("aria-pressed", String(bare)));
+  body.classList.toggle("text-only", bare);
+  body.classList.toggle("quiet", settings.view === "quiet");
+  html.dataset.view = settings.view;
+  viewChanged();
   document.querySelectorAll(".fp.show-orig").forEach((f) => f.classList.remove("show-orig"));
   orderVersions();
   if (snap) {
@@ -155,13 +172,13 @@ function orderVersions() {
 
 // ---------------------------------------------------------------- reading options
 function syncInputs() {
-  for (const input of document.querySelectorAll(".settings input")) {
+  for (const input of document.querySelectorAll(".settings input, .views input")) {
     if (input.type === "radio") input.checked = settings[input.name] === input.value;
     else if (input.type === "color") input.value = settings[input.name];
     else input.checked = !!settings[input.name];
   }
 }
-for (const input of document.querySelectorAll(".settings input")) {
+for (const input of document.querySelectorAll(".settings input, .views input")) {
   input.addEventListener("change", () => {
     settings[input.name] = input.type === "radio" || input.type === "color" ? input.value : input.checked;
     if (input.type === "color") { settings.latin = "custom"; syncInputs(); } // a colour chosen: one's own colours
@@ -192,13 +209,41 @@ document.querySelector(".theme-toggle")?.addEventListener("click", () => {
   syncInputs();
   apply();
 });
-// beside it, the text as printed: Burton's words and his own notes, nothing the edition adds (owner, 2026-11-20)
-document.querySelector(".print-toggle")?.addEventListener("click", () => {
-  settings.textonly = !settings.textonly;
-  save(settings);
-  syncInputs();
-  apply();
-});
+// beside it, how much the page shows: three views, each drawn as a small page (owner, 2026-12-29). Choosing one changes
+// the page behind at once, and the choices stay open to compare.
+const views = document.getElementById("views"), viewBtn = document.querySelector(".view-toggle");
+function viewChanged() {
+  if (!viewBtn) return;
+  const on = views?.querySelector(`input[value="${settings.view}"]`);
+  const name = on?.closest("label").querySelector(".vw-n").textContent || "";
+  viewBtn.setAttribute("aria-label", `View: ${name}. Change how much the page shows`);
+  viewBtn.title = `View: ${name}`;
+}
+function setViews(open, focusButton) {
+  views.hidden = !open;
+  viewBtn.setAttribute("aria-expanded", String(open));
+  if (open) views.querySelector("input:checked")?.focus({ preventScroll: true });
+  else if (focusButton) viewBtn.focus();
+}
+if (views && viewBtn) {
+  viewBtn.addEventListener("click", () => {
+    if (panel && !panel.hidden) setPanel(false, false);
+    setViews(views.hidden, false);
+  });
+  views.querySelector(".settings-close").addEventListener("click", () => setViews(false, true));
+  document.addEventListener("click", (ev) => {
+    if (!views.hidden && !views.contains(ev.target) && !viewBtn.contains(ev.target) && !ev.target.closest(".open-views")) setViews(false, false);
+  });
+  views.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" || ev.key === "Enter") { ev.preventDefault(); ev.stopPropagation(); setViews(false, true); }
+  });
+}
+for (const b of document.querySelectorAll(".open-views")) {
+  b.addEventListener("click", () => {
+    if (panel) setPanel(false, false);
+    if (views && viewBtn) setViews(true, false);
+  });
+}
 
 // the search box opens in the running head; Enter goes to the results (owner, 2026-11-18)
 const hsearch = document.querySelector(".hsearch");
@@ -300,6 +345,68 @@ if (tocPanel) {
 // and the rest of its paragraph's notes collapse into a "more notes" stack at that paragraph.
 // Narrow screens (and stacked notes): the marker opens the note as a popover beside it.
 const article = document.querySelector("article.unit");
+// A long page comes in parts (parts.py; owner, 2026-12-29): the whole text is in the page, but the browser lays out only
+// the parts near the window. A part opens some way before the reader reaches it and shuts again far behind them, keeping
+// its height, so the notes of the stretch being read are placed at once however long the chapter.
+const parts = article ? [...article.querySelectorAll(":scope > .part")] : [];
+const isLive = (el) => !parts.length || !el.closest(".part[hidden]");
+let allParts = false; // printing: every part at once
+function openPart(part, on) {
+  if (on === !part.hasAttribute("hidden")) return;
+  if (on) part.removeAttribute("hidden");
+  else {
+    part.style.setProperty("--h", `${Math.round(part.getBoundingClientRect().height)}px`);
+    part.setAttribute("hidden", "until-found");
+  }
+}
+function tendParts(soon) {
+  if (!parts.length) return false;
+  const h = window.innerHeight, sel = getSelection();
+  const held = (p) => p.contains(document.activeElement) || (sel?.rangeCount && !sel.isCollapsed && sel.containsNode(p, true));
+  const boxes = parts.map((p) => [p, p.getBoundingClientRect(), p.hasAttribute("hidden")]);
+  const open = boxes.filter(([, r, shut]) => shut && (allParts || (r.bottom > -1.5 * h && r.top < 2.5 * h)));
+  const far = allParts ? [] : boxes.filter(([p, r, shut]) => !shut && (r.bottom < -6 * h || r.top > 8 * h) && !held(p));
+  if (!open.length && !far.length) return false;
+  if (!soon && !open.some(([, r]) => r.bottom > 0 && r.top < h)) return true; // not in sight yet: when the browser is idle
+  // the End key goes to the foot of the page as it was guessed: keep to the foot as its real height comes
+  const root = document.documentElement, foot = window.scrollY > h && window.scrollY + h >= root.scrollHeight - 2;
+  const snap = !foot && topAnchor();
+  open.forEach(([p]) => openPart(p, true));
+  far.forEach(([p]) => openPart(p, false));
+  if (snap) pendingAnchor = snap;
+  layoutNotes();
+  if (foot) window.scrollTo({ top: root.scrollHeight, behavior: "instant" });
+  return false;
+}
+if (parts.length) {
+  let frame = 0, idle = 0;
+  const look = () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      if (!tendParts(false) || idle) return;
+      const later = () => { idle = 0; tendParts(true); };
+      idle = window.requestIdleCallback ? requestIdleCallback(later, { timeout: 200 }) : setTimeout(later, 60);
+    });
+  };
+  window.addEventListener("scroll", look, { passive: true });
+  window.addEventListener("resize", look);
+  window.addEventListener("load", look);
+  // the browser opens a part itself for a link into it, or for words found in it with Ctrl+F
+  const seen = new MutationObserver(() => { scheduleLayout(); look(); });
+  parts.forEach((p) => seen.observe(p, { attributes: true, attributeFilter: ["hidden"] }));
+  // Home and End go straight there: a glide would be stopped by the parts it passes
+  document.addEventListener("keydown", (ev) => {
+    if ((ev.key !== "Home" && ev.key !== "End") || ev.defaultPrevented || ev.shiftKey || ev.altKey || ev.metaKey
+      || ev.target.closest?.("input, select, textarea, [contenteditable], [role=tablist], .settings, .toc-panel[open], .side-peek")) return;
+    ev.preventDefault();
+    const end = ev.key === "End";
+    openPart(end ? parts.at(-1) : parts[0], true);
+    layoutNotes();
+    window.scrollTo({ top: end ? document.documentElement.scrollHeight : 0, behavior: "instant" });
+  });
+  window.addEventListener("beforeprint", () => { allParts = true; tendParts(true); });
+  window.addEventListener("afterprint", () => { allParts = false; });
+}
 const hairlineBar = document.querySelector(".chapter-hairline > i");
 function updateHairline() {
   if (!hairlineBar || !article) return;
@@ -377,6 +484,7 @@ function openAsPopover(note, marker) {
 function checkFolds(scope) {
   const checks = [];
   for (const k of scope.querySelectorAll(".kjv.fold:not(.open)")) {
+    if (!isLive(k)) continue;
     const t = k.querySelector(".kjv-t");
     const btn = k.querySelector(".kjv-more");
     if (btn) checks.push([btn, k.classList.contains("whole") || !(t && t.scrollHeight > t.clientHeight + 1)]);
@@ -468,7 +576,7 @@ function clearRoom(notes) {
 
 // The notes between facing columns (stage 9) likewise: a long one is whole where nothing stands in the way below it
 function fitFacing() {
-  const longs = [...article.querySelectorAll(".ftr-long")];
+  const longs = [...article.querySelectorAll(".ftr-long")].filter(isLive);
   if (!longs.length) return;
   longs.forEach((n) => n.classList.remove("fits"));
   for (const n of longs) {
@@ -487,7 +595,8 @@ function layoutNotes() {
   if (!article) return;
   fitFacing();
   article.querySelectorAll(".sn-more").forEach((b) => b.remove());
-  const notes = markerPairs.map(([, n]) => n);
+  const here = markerPairs.filter(([m]) => isLive(m));
+  const notes = here.map(([, n]) => n);
   body.classList.toggle("mn-on", isWide());
   if (!isWide()) {
     article.classList.remove("sn-laid");
@@ -496,8 +605,7 @@ function layoutNotes() {
     notes.forEach((n) => { n.classList.remove("sn-stacked", "mn-fold"); n.style.top = ""; asPopover(n, true); });
     scheduleSpanWarmup(() => updateNarrowCues());
     if (pendingAnchor) {
-      window.scrollBy(0, pendingAnchor.el.getBoundingClientRect().top - pendingAnchor.top);
-      pendingAnchor = null;
+      keepPlace();
     }
     if (!hashFocused && location.hash) { hashFocused = true; focusHashTarget(false); }
     return;
@@ -513,8 +621,9 @@ function layoutNotes() {
   // as printed, Burton's own notes and nothing else (owner, 2026-11-20)
   const shown = (n) => body.classList.contains("text-only") ? noteSource(n) === "burton" :
     !body.classList.contains(`no-${noteSource(n)}`) &&
-    !(n.classList.contains("mn-gl") && !body.classList.contains("show-glosses"));
-  const all = markerPairs.filter(([, n]) => shown(n) && !(inLine && n.classList.contains("mn-tr")));
+    !(n.classList.contains("mn-gl") && !body.classList.contains("show-glosses")) &&
+    !(body.classList.contains("quiet") && n.classList.contains("mn-q"));
+  const all = here.filter(([, n]) => shown(n) && !(inLine && n.classList.contains("mn-tr")));
   for (const [, note] of all) {
     note.classList.remove("sn-stacked", "mn-fold", "mn-fold2", "mn-fold3", "mn-l");
     asPopover(note, false);
@@ -652,8 +761,7 @@ function layoutNotes() {
   updateHairline();
   scheduleChipHydration();
   if (pendingAnchor) {
-    window.scrollBy(0, pendingAnchor.el.getBoundingClientRect().top - pendingAnchor.top);
-    pendingAnchor = null;
+    keepPlace();
   }
   if (!hashFocused && location.hash) { hashFocused = true; focusHashTarget(false); }
 }
@@ -671,6 +779,9 @@ if (article) {
   article.addEventListener("toggle", (ev) => { if (ev.target.closest?.(".mn, .sidenote")) scheduleLayout(); }, true);
   window.addEventListener("resize", scheduleLayout);
   document.fonts?.ready.then(scheduleLayout);
+  // a part that opens later can be the first to need a typeface (the Greek), which changes the height of its notes when
+  // it comes: place them again
+  document.fonts?.addEventListener?.("loadingdone", scheduleLayout);
   window.addEventListener("load", scheduleLayout);
   let lastArtW = article.clientWidth;
   new ResizeObserver(() => {
@@ -689,6 +800,16 @@ if (article) {
 const SKIP = ".sidenote, .mn, .ft, .ftr, .nref, .mref, .gowland-tr, .gowland-verse, .cx-b, .sr-only, .st-mark, .prov";
 const STOP = /[,;:.!?)]/;
 const spans = new Map(); // margin item -> Range over its words
+const passages = new Map([...document.querySelectorAll(".fp[data-fid]")].map((f) => [f.dataset.fid, f]));
+const originalOf = (fid) => passages.get(fid)?.querySelector(":scope > .fo") || null;
+// the block before or after, across the edge of a part
+function beside(b, next) {
+  const s = next ? b.nextElementSibling : b.previousElementSibling;
+  if (s && !s.matches(".mn-pool")) return s;
+  const p = b.parentElement?.matches(".part") && (next ? b.parentElement.nextElementSibling : b.parentElement.previousElementSibling);
+  if (!p || !p.matches(".part")) return s;
+  return next ? p.firstElementChild : [...p.children].findLast((x) => !x.matches(".mn-pool"));
+}
 
 // One of Gowland's notes whose place in the text is known but not its extent (data-len 0): the words it quotes at its
 // head, looked for in the block it stands in and the blocks beside it, nearest first.
@@ -698,7 +819,7 @@ function lemmaRange(marker, block) {
   if (!lemma) return null;
   const parts = lemma.split("…").map((s) => s.trim().replace(/[,;:.]+$/, "")).filter(Boolean);
   if (!parts.length) return null;
-  for (const b of [block, block.previousElementSibling, block.nextElementSibling]) {
+  for (const b of [block, beside(block, false), beside(block, true)]) {
     if (!b) continue;
     const walker = document.createTreeWalker(b, NodeFilter.SHOW_TEXT,
       { acceptNode: (n) => n.parentElement.closest(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
@@ -754,7 +875,7 @@ function textAfter(start, block, accept) {
 function spanOf(marker) {
   const block = blockOf(marker);
   if (marker.dataset.fo) {
-    const fo = document.querySelector(`.fp[data-fid="${CSS.escape(marker.dataset.fo)}"] > .fo`);
+    const fo = originalOf(marker.dataset.fo);
     if (!fo) return null;
     const r = document.createRange();
     r.selectNodeContents(fo);
@@ -822,7 +943,11 @@ function focusHashTarget(smooth) {
   try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
   const target = id && document.getElementById(id);
   if (!target || !article.contains(target)) return;
-  const beh = smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto";
+  const shut = target.closest(".part[hidden]");
+  if (shut) { openPart(shut, true); layoutNotes(); }
+  // glide to a place near by; go straight to one further off, past parts that would open on the way
+  const near = !shut && Math.abs(target.getBoundingClientRect().top) < window.innerHeight * 3;
+  const beh = smooth && near && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto";
   if (target.matches(".sidenote, .mn")) {
     if (target.classList.contains("mn-fold") && !opened.has(target)) { opened.add(target); layoutNotes(); }
     const marker = document.querySelector(`a.nref[href="#${CSS.escape(id)}"], .mref[data-for="${CSS.escape(id)}"], .ic-m[data-for="${CSS.escape(id)}"]`);
@@ -839,13 +964,16 @@ function focusHashTarget(smooth) {
     }
     return;
   }
-  target.scrollIntoView({ block: "center", behavior: beh });
+  // a paragraph taller than the window is shown from its first line, not from its middle (2026-12-29)
+  const tall = target.getBoundingClientRect().height > window.innerHeight * 0.8;
+  target.scrollIntoView({ block: tall ? "start" : "center", behavior: beh });
   pulseArrival(target);
 }
 window.addEventListener("hashchange", () => focusHashTarget(true));
 function updateNarrowCues() {
   if (!canHighlight || typeof spans === "undefined") return;
-  if (isWide() || body.classList.contains("no-gowland") || body.classList.contains("text-only")) {
+  drawMarks();
+  if (body.classList.contains("quiet") || isWide() || body.classList.contains("no-gowland") || body.classList.contains("text-only")) {
     CSS.highlights.delete("gw-cues");
     return;
   }
@@ -889,9 +1017,11 @@ function scheduleSpanWarmup(onDone) {
   else setTimeout(() => run(null), 16);
 }
 // A word with several notes (a gloss inside a passage with a broader note) lights all of them (owner, 2026-11-04).
-let hot = [], pinned = null;
+let hot = [], pinned = null, card = null, cardFor = null; // card: the quiet view's, below
 function light(items) {
+  if (card && !items) return; // the words stay lit while their card is open
   items = [items].flat().filter(Boolean);
+  article.classList.toggle("q-can", body.classList.contains("quiet") && items.some((n) => n.classList.contains("mn-q")));
   if (items.length === hot.length && items.every((x, i) => x === hot[i])) return;
   hot.forEach((x) => x.classList.remove("hot"));
   hot = items;
@@ -923,7 +1053,7 @@ let sheet = null;
 const LANG_EN = { la: "Latin", grc: "Greek", it: "Italian", fr: "French", es: "Spanish", de: "German", nl: "Dutch",
   he: "Hebrew", ar: "Arabic", enm: "Middle English" };
 function sheetOriginal(fid) {
-  const fo = document.querySelector(`.fp[data-fid="${CSS.escape(fid)}"] > .fo`);
+  const fo = originalOf(fid);
   if (!fo) return null;
   const c = fo.cloneNode(true);
   c.querySelectorAll("a.nref, .mref, .ic-m, .sidenote, .mn, .ft, .para-cite").forEach((x) => x.remove());
@@ -1533,6 +1663,10 @@ function levelOf(node) {
   return w ? pops.findIndex((p) => p.el === w) + 1 : 0;
 }
 async function openWindow(trig, lock = false) {
+  if (body.classList.contains("quiet") && trig.matches("a.nm") && article?.contains(trig)) { // on a click, in the one card
+    if (lock) showCard({ items: noteIn(trig) ? [] : itemsOver(trig), name: trig, rect: trig.getBoundingClientRect(), from: trig });
+    return;
+  }
   const lvl = levelOf(trig);
   if (pops[lvl]?.trig === trig) {
     clearTimeout(pops[lvl].ct);
@@ -1619,6 +1753,248 @@ function openName(ev) {
 }
 document.addEventListener("click", openName);
 document.addEventListener("keydown", openName);
+
+// ---------------------------------------------------------------- the quiet view (owner, 2026-12-29)
+// Beside the text only Burton's own notes, and a translation where he gives no English or only part of it. The other
+// notes are one faint mark on their words, always the same, and a click brings everything about those words in one card.
+//   Every name keeps its card, but only its first mention on the page is marked. A passage Burton translates himself in
+//   full is not marked: the page already says what it means. Nor are the extra glosses of old words, unless they are
+//   switched on; a click on such a word still answers.
+const noteIn = (n) => n.closest(".sidenote, .mn");
+for (const [, n] of markerPairs) {
+  if (!n.classList.contains("mn")) continue;
+  const fp = n.classList.contains("mn-tr") ? passages.get(n.id.replace(/^mt-/, "")) : null;
+  if (fp && !fp.matches(".st-full, .st-paraphrase")) fp.classList.add("fp-in");
+  else n.classList.add("mn-q");
+}
+const inQuiet = () => body.classList.contains("quiet");
+const quietItems = markerPairs.map(([, n]) => n).filter((n) => n.classList.contains("mn-q"));
+const switchedOn = (n) => !body.classList.contains(`no-${noteSource(n)}`);
+const extraGloss = (n) => n.classList.contains("mn-gl") && !body.classList.contains("show-glosses");
+const wanted = (n) => switchedOn(n) && (n.classList.contains("mn-q") || !isWide()); // the margin is not said twice
+const firstNames = (() => {
+  const seen = new Set(), out = [];
+  for (const a of article?.querySelectorAll("a.nm") || []) {
+    const k = a.dataset.author ? `a:${a.dataset.author}` : `n:${a.dataset.name}`;
+    if (seen.has(k) || noteIn(a)) continue;
+    seen.add(k);
+    out.push(a);
+  }
+  return out;
+})();
+// Burton's citations in his own sentence stand in it as he wrote them here, and the card writes them out. Such a note is
+// on all of the citation, from its first word to the § the full view puts there.
+const citeWords = new Map();
+for (const sign of article?.querySelectorAll(".ic-m[data-for]") || []) {
+  const item = document.getElementById(sign.dataset.for), from = item && markerByNote.get(item);
+  if (!from) continue;
+  const r = document.createRange();
+  r.setStartAfter(from);
+  r.setEndBefore(sign);
+  if (r.collapsed || !r.toString().trim()) { // nothing of it but what the full view takes out of the line
+    const block = blockOf(sign), signs = [...block.querySelectorAll(".ic-m[data-for]")], before = signs[signs.indexOf(sign) - 1];
+    const first = [...block.querySelectorAll(".cx-b")].find((c) => !c.closest(".cx") &&
+      (!before || before.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING));
+    if (!first || !(first.compareDocumentPosition(sign) & Node.DOCUMENT_POSITION_FOLLOWING)) continue;
+    r.setStartBefore(first);
+  }
+  citeWords.set(item, r);
+}
+const wordsOf = (n) => citeWords.get(n) || getSpan(n);
+// a stretch of Burton's words, without the notes that stand inside it in the page's code
+function onlyText(range, skip) {
+  const top = range.commonAncestorContainer;
+  if (top.nodeType === 3) return [range];
+  const w = document.createTreeWalker(top, NodeFilter.SHOW_TEXT, { acceptNode: (n) => !range.intersectsNode(n) || !n.data.trim() ||
+    n.parentElement.closest(skip) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const out = [];
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    const r = document.createRange();
+    r.setStart(n, n === range.startContainer ? range.startOffset : 0);
+    r.setEnd(n, n === range.endContainer ? range.endOffset : n.length);
+    if (!r.collapsed) out.push(r);
+  }
+  return out;
+}
+const drawnWords = new Map(); // note -> its words, as marked
+function marked(n) {
+  if (!drawnWords.has(n)) {
+    const r = wordsOf(n);
+    drawnWords.set(n, r ? onlyText(r, citeWords.has(n) ? SKIP.replace(", .cx-b", "") : SKIP) : []);
+  }
+  return drawnWords.get(n);
+}
+let marksFor = "";
+function drawMarks() {
+  if (!canHighlight || !article) return;
+  if (!inQuiet()) {
+    if (marksFor) { CSS.highlights.delete("quiet-marks"); marksFor = ""; stopsForKeys(false); }
+    return;
+  }
+  if (warmupIdx < markerPairs.length) return; // drawn when every note's words are found
+  const now = `${isWide()} ${body.className.replace(/\b(bar-\S+|sheet-open)\b/g, "")}`;
+  if (now === marksFor) return;
+  marksFor = now;
+  const ranges = firstNames.map((a) => { const r = document.createRange(); r.selectNodeContents(a); return r; });
+  for (const n of quietItems) {
+    if (switchedOn(n) && !extraGloss(n) && !n.classList.contains("mn-own")) ranges.push(...marked(n));
+  }
+  if (!isWide()) for (const [, n] of markerPairs) if (n.matches(".mn-tr:not(.mn-q)") && switchedOn(n)) ranges.push(...marked(n));
+  CSS.highlights.set("quiet-marks", new Highlight(...ranges));
+  stopsForKeys(true);
+}
+// The marked words can be reached with Tab too: a name or a foreign passage already can, and the other notes' anchors
+// become buttons while the page is quiet.
+function stopsForKeys(on) {
+  for (const n of quietItems) {
+    const m = markerByNote.get(n);
+    // (a note that begins inside a name comes up with the name: Enter there shows every note on its words)
+    if (m.dataset.fo || !m.matches(".mref") || m.parentElement.closest("a, button")) continue;
+    if (on && switchedOn(n) && !extraGloss(n) && marked(n).length) {
+      m.tabIndex = 0;
+      m.setAttribute("role", "button");
+      m.removeAttribute("aria-hidden");
+      const words = marked(n).map((r) => r.toString()).join("").replace(/\u00ad/g, "").trim();
+      m.setAttribute("aria-label", `Note on “${words.length > 60 ? `${words.slice(0, 60)}…` : words}”`);
+    } else if (m.hasAttribute("role")) {
+      ["tabindex", "role", "aria-label"].forEach((k) => m.removeAttribute(k));
+      m.setAttribute("aria-hidden", "true");
+    }
+  }
+}
+
+function closeCard(refocus) {
+  if (!card) return;
+  const back = cardFor;
+  card.remove();
+  card = cardFor = null;
+  light(pinned);
+  if (refocus) back?.focus?.({ preventScroll: true });
+}
+async function showCard({ items = [], name = null, extra = [], rect, from = null }) {
+  // who someone is, once: Gowland's identification if there is one, else the edition's
+  const known = name && items.some((n) => n.dataset.kind === "identity");
+  let who = null;
+  if (name && !(known && name.classList.contains("nm-x"))) {
+    const found = await windowFor(name);
+    if (found) {
+      who = el("div", "q-who");
+      who.append(found);
+      if (known) who.querySelectorAll(".pw-t, .pw-h").forEach((x) => x.remove());
+    }
+  }
+  const notes = items.flatMap((n) => {
+    const kids = sheetItem(n);
+    return isWide() && kids.length > 1 ? kids.slice(1) : kids; // on a wide window the original is lit in the line above
+  });
+  const kids = [known ? null : who, ...notes, ...extra, known ? who : null].filter(Boolean);
+  if (!kids.length) return;
+  closeCard(false);
+  closeFrom(0);
+  closeNote(false);
+  card = el("div", "note-sheet q-card");
+  card.setAttribute("role", "dialog");
+  card.setAttribute("aria-label", "About these words");
+  card.tabIndex = -1;
+  const x = el("button", "q-x", "×");
+  x.type = "button";
+  x.setAttribute("aria-label", "Close");
+  x.addEventListener("click", () => closeCard(true));
+  card.append(...kids, x);
+  document.body.append(card);
+  cardFor = from;
+  light(items);
+  if (isWide()) {
+    const w = card.offsetWidth, h = card.offsetHeight;
+    const below = rect.bottom + 8 + h < innerHeight || rect.top < h + 16;
+    card.style.left = `${Math.max(16, Math.min(rect.left - 14, innerWidth - w - 16)) + scrollX}px`;
+    card.style.top = `${(below ? rect.bottom + 7 : rect.top - h - 7) + scrollY}px`;
+  } else {
+    const under = rect.bottom + 14 - card.getBoundingClientRect().top; // the words tapped stay in sight
+    if (under > 0) window.scrollBy({ top: under, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+  card.focus({ preventScroll: true });
+}
+// everything on the words at a point, the narrowest first, and the line of the words it is on
+function wordsAt(ev) {
+  const pos = document.caretPositionFromPoint?.(ev.clientX, ev.clientY);
+  const old = pos ? null : document.caretRangeFromPoint?.(ev.clientX, ev.clientY);
+  const node = pos ? pos.offsetNode : old?.startContainer, off = pos ? pos.offset : old?.startOffset;
+  if (!node) return [];
+  const line = (rects) => [...rects].find((c) => ev.clientX >= c.left - 2 && ev.clientX <= c.right + 2 &&
+    ev.clientY >= c.top - 3 && ev.clientY <= c.bottom + 3);
+  const found = [];
+  for (const [, item] of markerPairs) {
+    const r = wordsOf(item);
+    if (!r) continue;
+    try { if (!r.isPointInRange(node, off)) continue; } catch { continue; }
+    const rect = line(r.getClientRects());
+    if (rect) found.push({ item, size: r.toString().length, rect });
+  }
+  for (let s = ev.target.closest?.(".burton-tr[data-for]"); s; s = s.parentElement.closest(".burton-tr[data-for]")) {
+    const item = document.getElementById(`mt-${s.dataset.for}`);
+    if (item && !found.some((f) => f.item === item)) {
+      found.push({ item, size: s.textContent.length, rect: line(s.getClientRects()) || s.getBoundingClientRect() });
+    }
+  }
+  return found.sort((a, b) => a.size - b.size);
+}
+function itemsOver(e) { // the notes on any of an element's words
+  const r = document.createRange();
+  r.selectNodeContents(e);
+  return markerPairs.map(([, n]) => n).filter((n) => {
+    const w = wanted(n) && wordsOf(n);
+    return w && w.compareBoundaryPoints(Range.END_TO_START, r) < 0 && w.compareBoundaryPoints(Range.START_TO_END, r) > 0;
+  });
+}
+if (article) {
+  document.addEventListener("click", (ev) => {
+    if (!inQuiet() || ev.button || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+    const t = ev.target;
+    if (t.closest(".q-card .pw-peek")) { setTimeout(() => closeCard(false)); return; }
+    if (t.closest(".q-card, .pw, .side-peek")) return;
+    if (!article.contains(t)) { closeCard(false); return; }
+    const stop = () => { ev.preventDefault(); ev.stopPropagation(); };
+    const name = t.closest("a.nm");
+    const verse = isWide() && !name && t.closest(".cx") && t.closest(".sidenote")?.querySelector(".sn-bible");
+    if (verse && switchedOnKjv()) { // a Bible verse waits behind its reference in Burton's note
+      stop();
+      const c = verse.cloneNode(true);
+      c.classList.add("q-verse");
+      c.querySelectorAll(".kjv-more").forEach((b) => b.remove());
+      c.querySelector(".kjv")?.classList.remove("fold");
+      const ref = t.closest(".cx").querySelector(".cx-e")?.textContent.replace(/\.$/, "") || "";
+      showCard({ extra: [el("p", "pw-h", ref), c], rect: t.getBoundingClientRect() });
+      return;
+    }
+    if (!name && (noteIn(t) || t.closest("a, button, summary, .prov"))) { closeCard(false); return; }
+    if (getSelection().toString()) return;
+    const key = ev.detail === 0; // Enter on a name, not a click at a point
+    const hits = noteIn(t) || key ? [] : wordsAt(ev);
+    const items = name && key && !noteIn(name) ? itemsOver(name) : hits.map((h) => h.item).filter(wanted);
+    if (!name && !items.length) { closeCard(false); return; } // a note already in the margin lights, as in the full view
+    stop();
+    if (name && cardFor === name) { closeCard(false); return; }
+    showCard({ items, name, rect: name ? name.getBoundingClientRect() : hits.find((h) => h.item === items[0]).rect, from: name });
+  }, true);
+  article.addEventListener("keydown", (ev) => {
+    if (!inQuiet() || (ev.key !== "Enter" && ev.key !== " ") || !ev.target.matches(".mref[role], .fo")) return;
+    const m = ev.target.matches(".mref") ? ev.target : null;
+    if (!m && noteIn(ev.target)) return;
+    const items = m ? [noteOf(m)] : itemsOver(ev.target);
+    if (!items.length) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    const at = m ? wordsOf(items[0]).getClientRects()[0] : ev.target.getClientRects()[0];
+    showCard({ items, rect: at, from: ev.target });
+  });
+  article.addEventListener("focusin", (ev) => { if (ev.target.matches(".mref[role]")) light(noteOf(ev.target)); });
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && card && !pops.length) { ev.stopPropagation(); closeCard(true); }
+  }, true);
+  window.addEventListener("resize", () => closeCard(false));
+}
+function switchedOnKjv() { return !body.classList.contains("no-kjv"); }
 
 // ---------------------------------------------------------------- the front page (stage 4)
 // Pointing at a panel of the engraving shows its stanza under the way in (owner, 2026-11-03: T14, R4 B); the last one
@@ -1803,7 +2179,7 @@ applyDone = true;
     let saveTimer = 0;
     const record = () => {
       if (window.scrollY <= 180) return;
-      const top = [...article.querySelectorAll("p[id]")].find((p) => p.getBoundingClientRect().bottom > 56);
+      const top = [...article.querySelectorAll("p[id]")].find((p) => isLive(p) && p.getBoundingClientRect().bottom > 56);
       if (!top) return;
       const data = loadRibbon() || { units: {} };
       const title = document.querySelector("h1")?.textContent.trim() || unitId;
@@ -1999,27 +2375,24 @@ document.addEventListener("click", async (ev) => {
   } catch { /* offline without cache */ }
 });
 
-// ---------------------------------------------------------------- AB-8 A: About essay pair lighting
-const aboutEssay = document.querySelector(".about-essay");
-if (aboutEssay) {
-  const aePairs = (k) => [...aboutEssay.querySelectorAll(`[data-ae="${CSS.escape(k)}"]`)];
-  let aeHeld = null;
-  for (const item of aboutEssay.querySelectorAll("[data-ae]")) {
-    item.addEventListener("mouseenter", () => aePairs(item.dataset.ae).forEach((x) => x.classList.add("hot")));
-    item.addEventListener("mouseleave", () => aePairs(item.dataset.ae).forEach((x) => {
-      if (aeHeld !== item.dataset.ae) x.classList.remove("hot");
-    }));
-    item.addEventListener("focusin", () => aePairs(item.dataset.ae).forEach((x) => x.classList.add("hot")));
-    item.addEventListener("focusout", () => aePairs(item.dataset.ae).forEach((x) => {
-      if (aeHeld !== item.dataset.ae) x.classList.remove("hot");
-    }));
-    item.addEventListener("click", (ev) => {
-      if (ev.target.closest("a, button")) return;
-      aboutEssay.querySelectorAll(".hot, .pinned").forEach((x) => x.classList.remove("hot", "pinned"));
-      aeHeld = aeHeld === item.dataset.ae ? null : item.dataset.ae;
-      if (aeHeld) aePairs(aeHeld).forEach((x) => x.classList.add("hot", "pinned"));
-    });
-  }
+// ---------------------------------------------------------------- the contents page
+// Its Sections are folded; a link to a place inside one opens it (the crumbs, old links).
+const sections = [...document.querySelectorAll(".contents-page .ct-sec")];
+if (sections.length) {
+  const reach = () => {
+    let e = null;
+    try { e = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch { /* not an id */ }
+    const d = e?.closest?.(".ct-sec");
+    if (d && !d.open) { d.open = true; e.scrollIntoView(); }
+  };
+  reach();
+  window.addEventListener("hashchange", reach);
+  const all = document.querySelector(".ct-all");
+  const say = () => { all.textContent = sections.every((d) => d.open) ? "Fold every Section" : "Open every Section"; };
+  all.hidden = false;
+  say();
+  all.addEventListener("click", () => { const open = !sections.every((d) => d.open); sections.forEach((d) => { d.open = open; }); });
+  sections.forEach((d) => d.addEventListener("toggle", say));
 }
 
 // ---------------------------------------------------------------- AB-9 S2: In-page split Side-Peek pane
@@ -2103,6 +2476,7 @@ async function loadPeekUrl(url, push = true) {
     if (!src) { location.href = parsed.href; return; }
     const clone = src.cloneNode(true);
     clone.querySelectorAll("script, .part-syn, .mn-pool").forEach((x) => x.remove());
+    clone.querySelectorAll(".part[hidden]").forEach((x) => x.removeAttribute("hidden"));
     clone.querySelectorAll("[id]").forEach((e) => {
       e.setAttribute("data-orig-id", e.id);
       e.removeAttribute("id");
@@ -2262,7 +2636,7 @@ function scheduleChipHydration() {
     else setTimeout(() => work(null), 16);
   });
 }
-if (!isWide() || aboutEssay) scheduleChipHydration();
+if (!isWide()) scheduleChipHydration();
 document.addEventListener("click", async (ev) => {
   const chip = ev.target.closest?.(".term-chip");
   if (!chip) return;

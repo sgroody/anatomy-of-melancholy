@@ -1,5 +1,6 @@
 {# The reading options (owner, 2026-12-29: tabs, "with the key built in"): Page, how the text looks; Margins, a switch for
-   each kind of note, beside the sign it carries on the page; More, the rest. In the panel edition.js shows one tab at a
+   each kind of note, beside the sign it carries on the page; More, the rest. How much the page shows at all is the view,
+   chosen at its own sign in the running head (views.html). In the panel edition.js shows one tab at a
    time; the reading-options page shows all three, with the key and the example passage below (options_key.html). #}
 {% if key != "settings" %}
 <div class="opt-head">
@@ -49,12 +50,14 @@
 </section>
 <section class="opt-panel" id="op-margins"{% if key != "settings" %} role="tabpanel" aria-labelledby="ot-margins"{% else %} aria-labelledby="oh-margins"{% endif %}>
   {% if key == "settings" %}<h2 id="oh-margins">Margins</h2>{% endif %}
-    <p class="opt-bare-note">The text is showing as printed, so only Burton’s own notes appear. Turn that off under More to use these.</p>
+    {% import "views.html" as views %}<p class="opt-bare-note">The page is showing as printed, with Burton’s own notes only. {% if key != "settings" %}<button type="button" class="link-btn open-views">Choose another view</button> to use these.{% else %}Choose another view to use these.{% endif %}</p>
+    <p class="opt-quiet-note">In the {{ views.VIEWS[1][1] }} view, most of these wait behind a click.</p>
     <label class="opt-sw"><span class="opt-mb opt-mb-a" aria-hidden="true">a</span> <span class="opt-bt">Burton’s notes<small>what he printed in the margin</small></span> <input type="checkbox" role="switch" name="nBurton"></label>
     <label class="opt-sw"><span class="opt-mb opt-mb-tr" aria-hidden="true">tr</span> <span class="opt-bt">Translations<small>of the Latin, Greek and the rest</small></span> <input type="checkbox" role="switch" name="nTrans"></label>
+    <label class="opt-sw"><span class="opt-mb opt-mb-o" aria-hidden="true">Au.</span> <span class="opt-bt">Author trans.<small>where Burton’s own English gives the sense</small></span> <input type="checkbox" role="switch" name="nOwn"></label>
 {% if profile == "private" %}
     <label class="opt-sw"><span class="opt-mb opt-mb-g" aria-hidden="true">note</span> <span class="opt-bt">Gowland’s notes<small>who, what, and old words</small></span> <input type="checkbox" role="switch" name="nGowland"></label>{% endif %}
-    <label class="opt-sw"><span class="opt-mb opt-mb-c" aria-hidden="true">§</span> <span class="opt-bt">Citations written out<small>“Hor.” becomes Horace</small></span> <input type="checkbox" role="switch" name="nCites"></label>
+    <label class="opt-sw"><span class="opt-mb opt-mb-c" aria-hidden="true">§</span> <span class="opt-bt">Citations written out<small>“Hor.” becomes Horace, in his notes and beside his text</small></span> <input type="checkbox" role="switch" name="nCites"></label>
     <label class="opt-sw"><span class="opt-mb opt-mb-k" aria-hidden="true">§</span> <span class="opt-bt">Bible verses<small>from the King James</small></span> <input type="checkbox" role="switch" name="nKjv"></label>
     <label class="opt-sw"><span class="opt-mb opt-mb-w" aria-hidden="true">word</span> <span class="opt-bt">{% if profile == "private" %}More old words{% else %}Old words{% endif %}<small>{% if profile == "private" %}those Gowland passes over, from Webster 1913 or a model{% else %}from Webster 1913 or a model{% endif %}</small></span> <input type="checkbox" role="switch" name="glosses"></label>
     <label class="opt-sw"><span class="opt-mb opt-mb-r" aria-hidden="true">°</span> <span class="opt-bt">Lost sidenotes<small>Burton’s, left out of Gowland’s edition</small></span> <input type="checkbox" role="switch" name="nRestored"></label>
@@ -69,13 +72,8 @@
         <label class="seg-opt"><input class="sr-only" type="radio" name="order" value="machine"><span>Machine</span></label>
       </div>
     </div>
-    <label class="opt-ck"><input type="checkbox" name="cites"> <span class="opt-bt">Keep Burton’s abbreviated citations</span></label>
 {% if profile == "private" %}
-    <label class="opt-ck"><input type="checkbox" name="gowland"> <span class="opt-bt">Gowland’s translations in the line, in brackets</span></label>
     <label class="opt-ck"><input type="checkbox" name="pages"> <span class="opt-bt">Penguin page numbers</span></label>{% endif %}
-    <label class="opt-ck"><input type="checkbox" name="textonly"> <span class="opt-bt">As printed in 1651: Burton’s text and his own notes only</span></label>
-    <label class="opt-ck"><input type="checkbox" name="calm"> <span class="opt-bt">Fade the notes until pointed at</span></label>
-    <label class="opt-ck"><input type="checkbox" name="cleanProse"> <span class="opt-bt">Underline names only when pointed at</span></label>
     <label class="opt-ck"><input type="checkbox" name="hairline"> <span class="opt-bt">Line at the top showing how far you’ve read</span></label>
     <div class="opt-latin" role="radiogroup" aria-label="Colour of the Latin">
       <span class="opt-l" aria-hidden="true">Colour of the Latin</span>

@@ -11,8 +11,9 @@
 <meta name="theme-color" content="#1c1a17" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="{{ root }}assets/fonts.css">
 <link rel="stylesheet" href="{{ root }}assets/edition.css">
-<script>try{var s=JSON.parse(localStorage.getItem("burton-settings")||"{}"),d=document.documentElement;if(s.theme&&s.theme!=="auto")d.dataset.theme=s.theme;if(s.size&&s.size!=="m")d.dataset.size=s.size;if(s.spacing&&s.spacing!=="book")d.dataset.spacing=s.spacing;if(s.latin&&s.latin!=="oxblood")d.dataset.latin=s.latin;if(s.laLight)d.style.setProperty("--la-c-light",s.laLight);if(s.laDark)d.style.setProperty("--la-c-dark",s.laDark);}catch(e){}</script>
+<script>try{var s=JSON.parse(localStorage.getItem("burton-settings")||"{}"),d=document.documentElement;if(s.theme&&s.theme!=="auto")d.dataset.theme=s.theme;if(s.size&&s.size!=="m")d.dataset.size=s.size;if(s.spacing&&s.spacing!=="book")d.dataset.spacing=s.spacing;if(s.latin&&s.latin!=="oxblood")d.dataset.latin=s.latin;if(s.view)d.dataset.view=s.view;if(s.laLight)d.style.setProperty("--la-c-light",s.laLight);if(s.laDark)d.style.setProperty("--la-c-dark",s.laDark);}catch(e){}</script>
 <script type="module" src="{{ root }}assets/edition.js"></script>
+<noscript><style>.part[hidden] { content-visibility: visible; }</style></noscript>
 <script data-goatcounter="https://sgroody.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body class="mode-gloss profile-{{ profile }} page-{{ key if key in ('home', 'about', 'glossary', 'settings', 'search') else (page.kind if page else 'other') }}">
@@ -56,6 +57,12 @@
 <div id="settings" class="settings" hidden>
   {% include "options.html" %}
 </div>
+{% endif %}
+{% if key not in ("home", "settings") %}{% import "views.html" as views %}
+<section id="views" class="settings views" aria-label="View" hidden>
+  <div class="vw-hd"><p id="vw-h">How much to show</p><button type="button" class="settings-close" aria-label="Close" title="Close">×</button></div>
+  <fieldset aria-labelledby="vw-h">{{ views.choices() }}</fieldset>
+</section>
 {% endif %}
 <main id="main" tabindex="-1">
 {% block main %}{% endblock %}

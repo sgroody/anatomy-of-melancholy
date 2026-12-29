@@ -1,0 +1,23 @@
+{# The three views (owner, 2026-12-29): how much the page shows, most first. Their names and descriptions are set here and
+   nowhere else, so a change of name is a change of one line. Each is drawn as a small page: the text between its two
+   margins, Burton's own notes in red on the right. #}
+{% set VIEWS = [
+  ("full", "Annotated", "Every note and translation, in the margins."),
+  ("quiet", "Quiet", "Burton’s notes, and a translation where you need one. Click a dotted word for the rest."),
+  ("print", "As printed", "Burton’s words and his own notes. Nothing added."),
+] %}
+{% macro lines() %}<path class="vt" d="M29 8h32M29 13h32M29 18h32M29 23h24M29 30h32M29 35h32M29 40h32M29 45h28"/>{% endmacro %}
+{% macro drawing(v) %}<svg viewBox="0 0 90 54" aria-hidden="true" focusable="false" fill="none">
+{{- lines() -}}
+{% if v == "full" -%}
+<path class="vr" d="M5 8h18M5 11h13M5 30h17M5 33h11"/><path class="vg" d="M5 17h18M5 20h16M5 23h9M5 40h18M5 43h15"/><path class="vc" d="M67 21h17M67 24h9M67 45h14"/><path class="vb" d="M67 8h18M67 11h12M67 33h18M67 36h14"/>
+{%- elif v == "quiet" -%}
+<path class="vr" d="M5 30h17M5 33h11"/><path class="vb" d="M67 8h18M67 11h12M67 33h18M67 36h14"/><path class="vq" d="M33 15.4h9M49 25.2h0M44 20.4h11M31 42.4h12"/>
+{%- else -%}
+<path class="vb" d="M67 8h18M67 11h12M67 33h18M67 36h14"/>
+{%- endif %}</svg>{% endmacro %}
+{% macro choices() %}{% for v, name, what in VIEWS %}
+<label class="vw-o"><input class="sr-only" type="radio" name="view" value="{{ v }}"{% if v == "full" %} checked{% endif %}>{{ drawing(v) }}<span><span class="vw-n">{{ name }}</span><span class="vw-d">{{ what }}</span></span></label>
+{% endfor %}{% endmacro %}
+{# the button in the running head: a page with the margins of the view it is showing #}
+{% macro sign() %}<svg class="ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M1.5 3.5h17v13h-17z"/><path d="M7 7h6M7 10h6M7 13h6" stroke-width="1.1"/><g class="vi-full" stroke-width="1.1"><path d="M3.4 7h2M3.4 9h2M3.4 11h2M3.4 13h2M14.6 7h2M14.6 9h2M14.6 11h2M14.6 13h2"/></g><g class="vi-quiet" stroke-width="1.1"><path d="M3.4 10h2M14.6 7h2M14.6 12h2"/></g><g class="vi-print" stroke-width="1.1"><path d="M14.6 7h2M14.6 12h2"/></g></svg>{% endmacro %}

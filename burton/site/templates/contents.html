@@ -1,13 +1,15 @@
 {% extends "base.html" %}
 {% block main %}
-{# The contents, with the celebrated passages and Burton's synopses: what the front page held until 2026-12-29 #}
+{# The contents (owner, 2026-12-29): the book first, its Sections folded so the whole of it is in sight at once; then the
+   celebrated passages and Burton's own synopses #}
 <article class="landing contents-page">
   <h1 class="landing-title">Contents</h1>
+  <p class="ct-jump">{% if florilegium %}<a href="#passages">Celebrated passages</a>{% endif %}{% if synopses %}<a href="#synopses">Burton’s synopses</a>{% endif %}{% if has_sortes %}<button type="button" class="link-btn sortes-btn">A page at random</button>{% endif %}<button type="button" class="link-btn ct-all" hidden>Open every Section</button></p>
+  <div class="contents-all" id="whole"><nav aria-label="The whole book">{{ contents }}</nav></div>
   {% if florilegium %}
   <section class="front-flor" aria-labelledby="passages">
     <h2 id="passages">Celebrated passages</h2>
     {{ florilegium }}
-    {% if has_sortes %}<p class="contents-sortes"><button type="button" class="sortes-btn">A page at random <span aria-hidden="true">☞</span></button> <span class="note"><i>Sortes Burtonianae</i>: take it as counsel.</span></p>{% endif %}
   </section>
   {% endif %}
   {% if synopses %}
@@ -17,9 +19,5 @@
     {{ synopses.sheet }}
   </section>
   {% endif %}
-  <section class="contents-all" aria-labelledby="whole">
-    <h2 id="whole">The whole book</h2>
-    <nav aria-labelledby="whole" class="toc-main">{{ contents }}</nav>
-  </section>
 </article>
 {% endblock %}

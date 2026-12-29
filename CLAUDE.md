@@ -97,6 +97,7 @@ When a check fails, fix the cause. Do not add an `allowed-diffs` entry to make a
   * `--bare` cannot authenticate with the subscription.
   * The parsed result arrives in `structured_output`.
   * On Windows, killing `uv run` leaves the child alive, so the runner holds `state/translate/runner.lock` and a second runner refuses to start.
+* **Views and long pages** (2026-12-29): the reader has three views, `html[data-view]` = `full` (the default), `quiet`, `print`. Their names and descriptions are written once, in `burton/site/templates/views.html`. A chapter over 6,000 words is wrapped in `.part` pieces (`burton/site/parts.py`) that the browser lays out as the reader nears them: script that measures notes must skip parts that are shut (`isLive`), and a browser check of a whole page calls `open_parts` first.
 * **Browser testing**: the site's service worker is cache-first, so after a rebuild reload twice (or clear site data). The app's browser pane can register it (seen 2026-11-03): after a rebuild, unregister it and clear `caches` from the page, or you are looking at the previous build. Offline behaviour is tested with Playwright (M3).
 * **Layout:**
   * `burton/` package (`ingest/`, `layers/`, `translate/`, `site/`, `verify/`)

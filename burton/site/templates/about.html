@@ -1,48 +1,49 @@
 {% extends "base.html" %}
+{% import "views.html" as views %}
 {% block main %}
-{# AB-8 A: Self-demonstrating margin essay ("Show, don't tell") — technical ledger tucked inside <details> at the foot. #}
-<article class="prose guide about-essay">
+{# About (rewritten 2026-12-29): what the book is, the three views, what stands beside the text and who made it, and the
+   rights. The full key to the signs is on the reading-options page; the build's own ledger is folded at the foot. #}
+<article class="prose guide about-page">
   <h1>About</h1>
-  <p class="guide-lead">Robert Burton’s <cite>The Anatomy of Melancholy</cite> (1621, here in the sixth edition of 1651 as edited by Angus Gowland for Penguin Classics, 2021{% if profile == "public" %}, without Gowland’s editorial matter{% endif %}) dissects melancholy through everything he had read. Everything this reader adds sits quietly at the page’s edge—below, the page explains itself in its own margins (point at any phrase or card to light its pair).</p>
+  <p class="guide-lead">Robert Burton’s <cite>The Anatomy of Melancholy</cite> first appeared in 1621, and he went on adding to it for the rest of his life. The text here is the sixth edition, of 1651, as edited by Angus Gowland for Penguin Classics (2021), who modernized the spelling and left out some of Burton’s sidenotes.{% if profile == "public" %} Gowland’s own notes and translations are not included.{% endif %}</p>
 
-  <h2>How to read Burton here</h2>
-  <div class="ae-grid">
-    <div class="ae-prose">
-      <p>Burton argues in two voices: nimble seventeenth-century English and a tide of <span class="ae-hi g-la" data-ae="lat" tabindex="0" lang="la">verba antiqua</span> (with <span class="g-grc" lang="grc">μελαγχολία</span> and <span class="g-enm">Old English</span> beside it). Every translation keeps its language’s colour so it never masquerades as Burton’s own prose; <span class="ae-hi" data-ae="bur" tabindex="0">his own notes<sup class="g-burton">a</sup></span> carry a rubric rule beside his words, while <span class="g-k">Author trans.</span> flags places where he Englishes the Latin himself. Restored 1638/nineteenth-century notes appear in grey behind <span class="g-k">°</span> when enabled.</p>
-      <p>Abbreviated references stay off the sentence: the authority’s name remains in prose, a quiet <span class="ae-hi g-cite" data-ae="cit" tabindex="0">§</span> holds the locus in the margin (and <span class="g-k g-bible">KJV</span> Bible verses unfold inline), and any underlined <span class="ae-hi ok-ul" data-ae="nam" tabindex="0">Galen</span> or cross-reference opens an in-page card on hover or opens cleanly in a <b>Side Peek</b> pane on click without losing your spot. {% if profile == "private" %}On wide windows, Gowland’s commentary stands in the left margin, marked in colour without shouting.{% endif %} You can tune spacing, quiet margins, or return to <em>As printed (1651)</em> anytime under <a href="{{ root }}settings/">Reading options</a> (or <span aria-hidden="true">Aa</span>).</p>
-    </div>
-    <div class="ae-margin">
-      <div class="ae-card ae-card-bur" data-ae="bur" tabindex="0"><span class="ae-box">a</span> Burton’s own sidenote stays under his rubric rule, with shorthand references spelled out cleanly in place (point for original abbreviations).</div>
-      <div class="ae-card ae-card-tr" data-ae="lat" tabindex="0"><span class="ae-tx">ancient words</span> — Translations sit on a dotted line in their language’s colour and expand older terms like <button type="button" class="term-chip" data-term="per consensum" aria-expanded="false">by consent</button> inline on click. <span class="mn-src"><span class="src-m" title="Dell &amp; Jordan-Smith (1927)">dj</span></span> <span class="prov" role="img" tabindex="0" aria-label="Machine provenance example" title="Machine items show model, prompt, and date on hover"></span></div>
-      <div class="ae-card ae-card-cit" data-ae="cit" tabindex="0"><span class="g-cite">§</span> Galen, <i>De locis affectis</i>, bk 3 <span class="ae-sub">(Burton’s original shorthand stays on hover and behind <i>Keep Burton’s abbreviated citations</i>).</span></div>
-      {% if profile == "private" %}
-      <div class="ae-card ae-card-gw" data-ae="nam" tabindex="0"><i style="color:var(--k-expl)">Galen</i> — Gowland’s explanatory, gloss, and source notes stay colour-cued beside his headwords. <span class="mn-src"><span class="src-m" title="Gowland 2021">g</span></span></div>
-      {% else %}
-      <div class="ae-card ae-card-nam" data-ae="nam" tabindex="0"><span class="ok-ul">Galen</span> — Hover opens author dates, field &amp; Wikipedia links; clicking in a chapter opens <b>Side Peek</b> beside your text.</div>
-      {% endif %}
-    </div>
-  </div>
+  <h2>Three ways to read it</h2>
+  <ul class="ab-views">{% for v, name, what in views.VIEWS %}
+    <li>{{ views.drawing(v) }}<b>{{ name }}</b><span>{{ what }}</span></li>{% endfor %}
+  </ul>
+  <p>Every chapter opens in <i>{{ views.VIEWS[0][1] }}</i>. To change it, press <span class="ab-sign">{{ views.sign() }}</span> at the top of the page. Your choice is remembered. <a href="{{ root }}settings/">Reading options</a> switches each kind of note on or off, and sets the type.</p>
 
-  <h2>Where every addition comes from</h2>
-  <div class="ae-grid">
-    <div class="ae-prose">
-      <p>Every translation, gloss, and expanded reference carries the sign of its hand; pointing at a sign names the source in full:</p>
-      <ul class="ae-sources">
-        {% if profile == "private" %}<li><span class="mn-src"><span class="src-m">g</span></span> <b>Gowland (2021)</b> — bracketed translations and endnotes from the Penguin edition (brackets off by default).</li>{% endif %}
-        <li><span class="mn-src"><span class="src-m">dj</span></span> <b>Dell &amp; Jordan-Smith (1927)</b> — human English renderings, preferred wherever available.</li>
-        <li><span class="mn-src"><span class="src-m">dm</span></span> <b>Democritus Minor’s edition</b> — restored sidenotes from Karl Hagen’s Gutenberg text (#10800, vs 1638), matched by rule.</li>
-        <li><span class="mn-src"><span class="src-m">w</span></span> <b>Webster (1913)</b> — obsolete-word glosses chosen per sentence by {{ gloss_model }} (unlisted senses show <span class="prov" role="img" tabindex="0" aria-label="Model provenance sign" title="Model, prompt, and date shown on hover"></span>).</li>
-        <li><span class="mn-src"><span class="src-m">kjv</span></span> <b>King James Bible</b> — Gutenberg #10 &amp; #124 (note Burton occasionally follows Vulgate Psalm numbering).</li>
-        <li><span class="prov" role="img" tabindex="0" aria-label="Language model provenance sign" title="Language model output: prompt and date shown on hover"></span> <b>Language model</b> — unreviewed machine translation, expansion, or note unless marked otherwise; author dates match uniquely against Wikidata (CC0).</li>
-      </ul>
-    </div>
-    <div class="ae-margin">
-      <div class="ae-card"><span class="mn-h">Honest Attributions</span> Every quotation source distinguishes <em>Burton cites</em> (repeating his note), <em>Probably</em> (a reasoned guess), and verified <em>Source</em> (exact corpus rule match).</div>
-    </div>
-  </div>
+  <h2>What stands beside the text</h2>
+  <dl class="ab-signs">
+    <dt><span class="ok-box">a</span></dt><dd><b>Burton’s own notes</b>, on the right, with his shortened references written out.</dd>
+    <dt><i style="color:var(--la)">Latin</i></dt><dd><b>Translations</b>, in the colour of the language they come from: <span style="color:var(--la)">Latin</span>, <span style="color:var(--grc)">Greek</span>, <span style="color:var(--enm)">Middle English</span>, <span style="color:var(--modern)">other modern languages</span>. <span class="g-k">Author trans.</span> means Burton gives the sense himself, in the line.</dd>
+    {% if profile == "private" %}<dt><i style="color:var(--k-expl)">note</i></dt><dd><b>Gowland’s notes</b> on people, places, allusions and old words.</dd>{% endif %}
+    <dt><span style="color:var(--k-cite)">§</span></dt><dd><b>References in Burton’s sentences</b>, written out. Bible verses are given in the King James version.</dd>
+    <dt><span class="ok-ul">Galen</span></dt><dd><b>Names</b>. Point at one to see who it is; click for everywhere Burton cites that author.</dd>
+  </dl>
+  <p>The <a href="{{ root }}settings/#key">full key</a> has the rest of the signs.</p>
+
+  <h2>Who made each part</h2>
+  <p>A small sign after a translation or a note says where it came from.</p>
+  <dl class="ab-signs">
+    {% if profile == "private" %}<dt><span class="mn-src"><span class="src-m">g</span></span></dt><dd><b>Angus Gowland</b> (2021): translations and notes from the Penguin edition.</dd>{% endif %}
+    <dt><span class="mn-src"><span class="src-m">dj</span></span></dt><dd><b>Floyd Dell and Paul Jordan-Smith</b> (1927): translations.</dd>
+    <dt><span class="mn-src"><span class="src-m">dm</span></span></dt><dd><b>Democritus Minor</b> (nineteenth century): Burton’s sidenotes that Gowland left out, from Karl Hagen’s Project Gutenberg text (no. 10800). They are off until you switch them on.</dd>
+    <dt><span class="mn-src"><span class="src-m">w</span></span></dt><dd><b>Webster’s dictionary</b> (1913): meanings of old words, the sense for each sentence chosen by a language model ({{ gloss_model }}).</dd>
+    <dt><span class="mn-src"><span class="src-m">kjv</span></span></dt><dd><b>The King James Bible</b>, from Project Gutenberg (nos. 10 and 124). Burton sometimes follows the Vulgate’s numbering of the Psalms.</dd>
+    <dt><span class="prov" role="img" tabindex="0" aria-label="Sign of a language model’s work" title="On a page, this names the model, the prompt and the date"></span></dt><dd><b>A language model</b>: translations, references and notes that no person has checked unless the sign says so. Point at the sign to see which model, and when.</dd>
+  </dl>
+  <p>Burton often quotes from memory, and names the wrong author. So the source of a quotation is given in one of three ways: <i>Burton cites</i> repeats what he says; <i>probably</i> is a reasoned guess; <i>source</i> means the words were found in that work.</p>
 
   <h2>Finding your way</h2>
-  <p><a href="{{ root }}contents/">Contents</a> lists the whole book, with the celebrated passages to dip into, Burton’s own synopses, and <em>Sortes Burtonianae</em>, which opens a page at random. <a href="{{ root }}search/">Search</a> scans Burton’s text, notes, and (optionally) translations, offline once loaded. <a href="{{ root }}settings/#key">Reading options</a> holds the key to the colours and signs. <a href="{{ root }}argument/">The Argument of the Frontispiece</a> pairs every engraving panel with its stanza; <a href="{{ root }}authors/">Sources</a> indexes every cited authority; <a href="{{ root }}glossary/">Glossary</a> collects humoral terms, apothecary signs, and shorthand locators; and <a href="{{ root }}table/">Index</a> preserves Burton’s 1624 alphabetical <i>Table</i>{% if profile == "private" %}, linked page by page to the Penguin text{% else %} (page links omitted in the public build){% endif %}.</p>
+  <ul class="ab-ways">
+    <li><a href="{{ root }}contents/">Contents</a>: the whole book, the celebrated passages, and Burton’s own synopses</li>
+    <li><a href="{{ root }}search/">Search</a>: his text and notes, and the translations if you like</li>
+    <li><a href="{{ root }}authors/">Sources</a>: every author he cites, and where</li>
+    <li><a href="{{ root }}glossary/">Glossary</a>: humours, apothecaries’ signs and Latin formulas</li>
+    <li><a href="{{ root }}table/">Index</a>: Burton’s own table of 1624{% if profile == "private" %}, linked to the page each entry refers to{% endif %}</li>
+    <li><a href="{{ root }}argument/">The Argument of the Frontispiece</a>: the engraved title page, panel by panel</li>
+  </ul>
 
   <h2 id="praise">In praise of the book</h2>
   <ul class="praise">
@@ -57,7 +58,7 @@
     <li>“An excellent book… wherein he hath piled up variety of much excellent learning.” <cite>Thomas Fuller</cite></li>
   </ul>
 
-  <h2>Text, machine ledger, and rights</h2>
+  <h2>Rights</h2>
   <p>{% if profile == "private" %}This is a <strong>private build</strong> for personal study. It includes text and editorial matter from Gowland’s edition, © Penguin Books and Angus Gowland, and must not be distributed.{% else %}This is the <strong>public build</strong>: Gowland’s editorial matter (translations, interpolations, notes and page numbers) is removed, and the build is verified clean of any trace of it. The base text remains Gowland’s edited text, so publication status rests on his permission.{% endif %} All {{ n_units }} units work offline once cached.</p>
 
   <details class="about-colophon">

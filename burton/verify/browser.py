@@ -96,6 +96,17 @@ def new_page(b, *, width=1280, height=900, theme=None, settings=None):
     return ctx, ctx.new_page()
 
 
+def open_parts(pg) -> int:
+    """A long page is laid out part by part as the reader comes to it (burton/site/parts.py). A check of the whole page
+    opens them all first, the way printing does, and waits until the notes of the last one are placed."""
+    n = pg.locator("article.unit .part").count()
+    if n:
+        pg.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+        pg.wait_for_function("() => !document.querySelector('article.unit .part[hidden]')", timeout=30000)
+        pg.evaluate("() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 400))))")
+    return n
+
+
 # ---------------------------------------------------------------- V10a: axe-core
 def all_pages(site: Path) -> list[str]:
     """Every page of a build, as the directory URLs the sample uses ("" for home)."""
@@ -118,10 +129,11 @@ def axe_check(profile: str = "private", *, full: bool = False) -> Result:
     rules: dict[str, int] = {}
     with serve(site) as (_, base), browser() as b:
         for theme in ("light", "dark"):
-            settings = {"theme": theme, **({"glosses": True, "cites": True} if full else {})}
+            settings = {"theme": theme, **({"glosses": True, "nCites": True, "v": 3} if full else {})}
             ctx, pg = new_page(b, theme=theme, settings=settings)
             for rel in built(site, sample):
                 pg.goto(base + rel, wait_until="load")
+                open_parts(pg)
                 pg.add_script_tag(content=axe_src)
                 res = pg.evaluate("""async () => {
                     const out = await axe.run(document, {resultTypes: ['violations'],
@@ -308,6 +320,39 @@ def keyboard_check(profile: str = "private") -> Result:
                 step(focused(pg).startswith("li#" + link.split("#")[1]),
                      f"a unit's synopsis link should land on its node, got {focused(pg)}")
             ctx.close()
+        # the three views, and a long chapter laid out in parts (2026-12-29)
+        ctx, pg = new_page(b, width=1440)
+        pg.goto(base + unit, wait_until="load")
+        view = "document.documentElement.dataset.view"
+        step(pg.evaluate(view) == "full", "the annotated page should be the view a new reader gets")
+        pg.focus(".view-toggle")
+        pg.keyboard.press("Enter")
+        for want in ("quiet", "print"):
+            pg.keyboard.press("ArrowDown")
+            step(pg.evaluate(view) == want, f"the arrow keys should choose the {want} view, got {pg.evaluate(view)}")
+        pg.keyboard.press("Escape")
+        step(not pg.is_visible("#views") and "view-toggle" in focused(pg), "Esc should close the views and return focus")
+        ctx.close()
+        if built(site, ["djr/"]):
+            ctx, pg = new_page(b, width=1440)
+            pg.goto(base + "djr/", wait_until="load")
+            pg.wait_for_timeout(500)
+            shut = pg.locator("article.unit > .part[hidden]").count()
+            step(shut >= 10, f"most of the preface should wait until the reader nears it, {shut} parts shut")
+            pg.keyboard.press("End")
+            pg.wait_for_timeout(700)
+            left = pg.evaluate("document.documentElement.scrollHeight - innerHeight - scrollY")
+            step(abs(left) < 3, f"End should reach the foot of the preface, {left}px short")
+            step(not pg.locator("article.unit > .part").last.get_attribute("hidden"), "End should open the last part")
+            pg.keyboard.press("Home")
+            pg.wait_for_timeout(300)
+            step(pg.evaluate("scrollY") == 0, "Home should reach the top of the preface")
+            deep = pg.evaluate("document.querySelectorAll('article.unit > .part')[9].querySelector('p[id]').id")
+            pg.evaluate(f"location.hash = {deep!r}")
+            pg.wait_for_timeout(700)
+            top = pg.evaluate(f"document.getElementById({deep!r}).getBoundingClientRect().top")
+            step(0 <= top < 900, f"a link deep into the preface should land on its paragraph, got {top}px")
+            ctx.close()
     r.counts = {"steps": steps, "failed": len(r.problems)}
     return r
 
@@ -403,6 +448,7 @@ def layout_check(profile: str = "private") -> Result:
                 except Exception:  # noqa: BLE001 - a page that never lays out is a failure, reported below
                     r.fail(f"{u} at {width}px ({mode}): the notes were not laid out within 10 s")
                 pg.wait_for_timeout(150)
+                tot["parts"] = tot.get("parts", 0) + open_parts(pg)
                 m = pg.evaluate(LAYOUT_JS)
                 tot["pages"] += 1
                 tot["notes"] += m["notes"]
@@ -434,12 +480,13 @@ def layout_check(profile: str = "private") -> Result:
         for mode in ("gloss", "interlinear", "english"):
             for width in (360, 480, 760, 1280):
                 # the restored notes switched on (off by default since 2026-11-20), so their markers are tested too
-                ctx, pg = new_page(b, width=width, settings={"mode": mode, "nRestored": True, "v": 2})
+                ctx, pg = new_page(b, width=width, settings={"mode": mode, "nRestored": True, "v": 3})
                 for u in units:
                     if u in ("ad-librum", "lectori"):
                         continue  # these markers stand on their own before the facing verse, so no word follows on their line
                     pg.goto(base + f"{u}/", wait_until="load")
                     pg.evaluate("document.fonts.ready")
+                    open_parts(pg)
                     bad = pg.evaluate(MARKER_LINE_JS)
                     tot["marker_checks"] = tot.get("marker_checks", 0) + pg.locator("a.nref").count()
                     tot["marker_breaks"] += len(bad)

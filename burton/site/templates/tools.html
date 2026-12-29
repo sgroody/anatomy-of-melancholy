@@ -7,7 +7,6 @@
 <button class="settings-toggle" type="button" aria-expanded="false" aria-controls="settings" aria-label="Reading options" title="Reading options">Aa</button>
 {% endif %}
 <button class="theme-toggle" type="button" aria-label="Dark or light" title="Dark or light"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M15.5 12.5A6.5 6.5 0 0 1 7.5 4.5a6.5 6.5 0 1 0 8 8z"/></svg></button>
-{# the text as printed: Burton's words and his own notes in the margin, nothing the edition adds (owner, 2026-11-20); a
-   printed leaf, its text block and a narrow column of notes beside it. Not on the front page, where it does nothing
-   to see (owner, 2026-11-21) #}
-{% if key != "home" %}<button class="print-toggle" type="button" aria-pressed="false" aria-label="The text as printed, with Burton’s own notes only" title="As printed: Burton’s text and his own notes, nothing added"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 2.5h12v15H4z"/><path d="M6.5 6h5.5M6.5 8.5h5.5M6.5 11h5.5M6.5 13.5h4" stroke-width="1.1"/><path d="M13.8 6v2.2M13.8 10.6v1.6" stroke-width="1.1"/></svg></button>{% endif %}
+{# how much the page shows: three views to choose from (owner, 2026-12-29; until then a switch for the text as printed).
+   Not on the front page, where it changes nothing (owner, 2026-11-21), nor on the options page, which has them in full #}
+{% if key not in ("home", "settings") %}{% import "views.html" as views %}<button class="view-toggle" type="button" aria-expanded="false" aria-controls="views" aria-label="Change how much the page shows" title="View">{{ views.sign() }}</button>{% endif %}
