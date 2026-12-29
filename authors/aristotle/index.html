@@ -11,8 +11,9 @@
 <meta name="theme-color" content="#1c1a17" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="../../assets/fonts.css">
 <link rel="stylesheet" href="../../assets/edition.css">
-<script>try{var s=JSON.parse(localStorage.getItem("burton-settings")||"{}"),d=document.documentElement;if(s.theme&&s.theme!=="auto")d.dataset.theme=s.theme;if(s.size&&s.size!=="m")d.dataset.size=s.size;if(s.spacing&&s.spacing!=="book")d.dataset.spacing=s.spacing;if(s.latin&&s.latin!=="oxblood")d.dataset.latin=s.latin;if(s.laLight)d.style.setProperty("--la-c-light",s.laLight);if(s.laDark)d.style.setProperty("--la-c-dark",s.laDark);}catch(e){}</script>
+<script>try{var s=JSON.parse(localStorage.getItem("burton-settings")||"{}"),d=document.documentElement;if(s.theme&&s.theme!=="auto")d.dataset.theme=s.theme;if(s.size&&s.size!=="m")d.dataset.size=s.size;if(s.spacing&&s.spacing!=="book")d.dataset.spacing=s.spacing;if(s.latin&&s.latin!=="oxblood")d.dataset.latin=s.latin;if(s.view)d.dataset.view=s.view;if(s.laLight)d.style.setProperty("--la-c-light",s.laLight);if(s.laDark)d.style.setProperty("--la-c-dark",s.laDark);}catch(e){}</script>
 <script type="module" src="../../assets/edition.js"></script>
+<noscript><style>.part[hidden] { content-visibility: visible; }</style></noscript>
 <script data-goatcounter="https://sgroody.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body class="mode-gloss profile-private page-other">
@@ -32,7 +33,7 @@
 <a class="search-link" href="../../search/" aria-label="Search" title="Search"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg></a>
 <button class="settings-toggle" type="button" aria-expanded="false" aria-controls="settings" aria-label="Reading options" title="Reading options">Aa</button>
 <button class="theme-toggle" type="button" aria-label="Dark or light" title="Dark or light"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M15.5 12.5A6.5 6.5 0 0 1 7.5 4.5a6.5 6.5 0 1 0 8 8z"/></svg></button>
-<button class="print-toggle" type="button" aria-pressed="false" aria-label="The text as printed, with Burton’s own notes only" title="As printed: Burton’s text and his own notes, nothing added"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 2.5h12v15H4z"/><path d="M6.5 6h5.5M6.5 8.5h5.5M6.5 11h5.5M6.5 13.5h4" stroke-width="1.1"/><path d="M13.8 6v2.2M13.8 10.6v1.6" stroke-width="1.1"/></svg></button>    </div>
+<button class="view-toggle" type="button" aria-expanded="false" aria-controls="views" aria-label="Change how much the page shows" title="View"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M1.5 3.5h17v13h-17z"/><path d="M7 7h6M7 10h6M7 13h6" stroke-width="1.1"/><g class="vi-full" stroke-width="1.1"><path d="M3.4 7h2M3.4 9h2M3.4 11h2M3.4 13h2M14.6 7h2M14.6 9h2M14.6 11h2M14.6 13h2"/></g><g class="vi-quiet" stroke-width="1.1"><path d="M3.4 10h2M14.6 7h2M14.6 12h2"/></g><g class="vi-print" stroke-width="1.1"><path d="M14.6 7h2M14.6 12h2"/></g></svg></button>    </div>
   </div>
   <nav class="crumbs" aria-label="Breadcrumb"><ol>
     <li><a href="../../contents/">Contents</a></li>
@@ -86,10 +87,12 @@
     </div>
 </section>
 <section class="opt-panel" id="op-margins" role="tabpanel" aria-labelledby="ot-margins">
-    <p class="opt-bare-note">The text is showing as printed, so only Burton’s own notes appear. Turn that off under More to use these.</p>
+<p class="opt-bare-note">The page is showing as printed, with Burton’s own notes only. <button type="button" class="link-btn open-views">Choose another view</button> to use these.</p>
+    <p class="opt-quiet-note">In the Quiet view, most of these wait behind a click, and nothing a language model wrote is shown, except a translation where no person has made one.</p>
     <label class="opt-sw"><span class="opt-mb opt-mb-a" aria-hidden="true">a</span> <span class="opt-bt">Burton’s notes<small>what he printed in the margin</small></span> <input type="checkbox" role="switch" name="nBurton"></label>
     <label class="opt-sw"><span class="opt-mb opt-mb-tr" aria-hidden="true">tr</span> <span class="opt-bt">Translations<small>of the Latin, Greek and the rest</small></span> <input type="checkbox" role="switch" name="nTrans"></label>
-    <label class="opt-sw"><span class="opt-mb opt-mb-g" aria-hidden="true">note</span> <span class="opt-bt">Gowland’s notes<small>who, what, and old words</small></span> <input type="checkbox" role="switch" name="nGowland"></label>    <label class="opt-sw"><span class="opt-mb opt-mb-c" aria-hidden="true">§</span> <span class="opt-bt">Citations written out<small>“Hor.” becomes Horace</small></span> <input type="checkbox" role="switch" name="nCites"></label>
+    <label class="opt-sw"><span class="opt-mb opt-mb-o" aria-hidden="true">Au.</span> <span class="opt-bt">Author trans.<small>where Burton’s own English gives the sense</small></span> <input type="checkbox" role="switch" name="nOwn"></label>
+    <label class="opt-sw"><span class="opt-mb opt-mb-g" aria-hidden="true">note</span> <span class="opt-bt">Gowland’s notes<small>who, what, and old words</small></span> <input type="checkbox" role="switch" name="nGowland"></label>    <label class="opt-sw"><span class="opt-mb opt-mb-c" aria-hidden="true">§</span> <span class="opt-bt">Citations written out<small>“Hor.” becomes Horace, in his notes and beside his text</small></span> <input type="checkbox" role="switch" name="nCites"></label>
     <label class="opt-sw"><span class="opt-mb opt-mb-k" aria-hidden="true">§</span> <span class="opt-bt">Bible verses<small>from the King James</small></span> <input type="checkbox" role="switch" name="nKjv"></label>
     <label class="opt-sw"><span class="opt-mb opt-mb-w" aria-hidden="true">word</span> <span class="opt-bt">More old words<small>those Gowland passes over, from Webster 1913 or a model</small></span> <input type="checkbox" role="switch" name="glosses"></label>
     <label class="opt-sw"><span class="opt-mb opt-mb-r" aria-hidden="true">°</span> <span class="opt-bt">Lost sidenotes<small>Burton’s, left out of Gowland’s edition</small></span> <input type="checkbox" role="switch" name="nRestored"></label>
@@ -102,12 +105,7 @@
 <label class="seg-opt"><input class="sr-only" type="radio" name="order" value="human"><span>Dell &amp; J.-S.</span></label>        <label class="seg-opt"><input class="sr-only" type="radio" name="order" value="machine"><span>Machine</span></label>
       </div>
     </div>
-    <label class="opt-ck"><input type="checkbox" name="cites"> <span class="opt-bt">Keep Burton’s abbreviated citations</span></label>
-    <label class="opt-ck"><input type="checkbox" name="gowland"> <span class="opt-bt">Gowland’s translations in the line, in brackets</span></label>
-    <label class="opt-ck"><input type="checkbox" name="pages"> <span class="opt-bt">Penguin page numbers</span></label>    <label class="opt-ck"><input type="checkbox" name="textonly"> <span class="opt-bt">As printed in 1651: Burton’s text and his own notes only</span></label>
-    <label class="opt-ck"><input type="checkbox" name="calm"> <span class="opt-bt">Fade the notes until pointed at</span></label>
-    <label class="opt-ck"><input type="checkbox" name="cleanProse"> <span class="opt-bt">Underline names only when pointed at</span></label>
-    <label class="opt-ck"><input type="checkbox" name="hairline"> <span class="opt-bt">Line at the top showing how far you’ve read</span></label>
+    <label class="opt-ck"><input type="checkbox" name="pages"> <span class="opt-bt">Penguin page numbers</span></label>    <label class="opt-ck"><input type="checkbox" name="hairline"> <span class="opt-bt">Line at the top showing how far you’ve read</span></label>
     <div class="opt-latin" role="radiogroup" aria-label="Colour of the Latin">
       <span class="opt-l" aria-hidden="true">Colour of the Latin</span>
       <div class="sw-group">
@@ -120,6 +118,13 @@
     </div>
 <p class="opt-tokey"><a href="../../settings/#key">Key to the colours and signs</a></p></section>
 <p class="settings-more"><button type="button" class="reset">Reset</button> <a href="../../settings/">All options on one page</a> <span class="saved" role="status" aria-live="polite"></span></p></div>
+<section id="views" class="settings views" aria-label="View" hidden>
+  <div class="vw-hd"><p id="vw-h">How much to show</p><button type="button" class="settings-close" aria-label="Close" title="Close">×</button></div>
+  <fieldset aria-labelledby="vw-h"><label class="vw-o"><input class="sr-only" type="radio" name="view" value="full" checked><svg viewBox="0 0 90 54" aria-hidden="true" focusable="false" fill="none"><path class="vt" d="M29 8h32M29 13h32M29 18h32M29 23h24M29 30h32M29 35h32M29 40h32M29 45h28"/><path class="vr" d="M5 8h18M5 11h13M5 30h17M5 33h11"/><path class="vg" d="M5 17h18M5 20h16M5 23h9M5 40h18M5 43h15"/><path class="vc" d="M67 21h17M67 24h9M67 45h14"/><path class="vb" d="M67 8h18M67 11h12M67 33h18M67 36h14"/></svg><span><span class="vw-n">Annotated</span><span class="vw-d">Every note and translation, in the margins.</span></span></label>
+<label class="vw-o"><input class="sr-only" type="radio" name="view" value="quiet"><svg viewBox="0 0 90 54" aria-hidden="true" focusable="false" fill="none"><path class="vt" d="M29 8h32M29 13h32M29 18h32M29 23h24M29 30h32M29 35h32M29 40h32M29 45h28"/><path class="vr" d="M5 30h17M5 33h11"/><path class="vb" d="M67 8h18M67 11h12M67 33h18M67 36h14"/><path class="vq" d="M33 15.4h9M49 25.2h0M44 20.4h11M31 42.4h12"/></svg><span><span class="vw-n">Quiet</span><span class="vw-d">Burton’s notes, and a translation where you need one. Click a dotted word for more. No machine notes.</span></span></label>
+<label class="vw-o"><input class="sr-only" type="radio" name="view" value="print"><svg viewBox="0 0 90 54" aria-hidden="true" focusable="false" fill="none"><path class="vt" d="M29 8h32M29 13h32M29 18h32M29 23h24M29 30h32M29 35h32M29 40h32M29 45h28"/><path class="vb" d="M67 8h18M67 11h12M67 33h18M67 36h14"/></svg><span><span class="vw-n">As printed</span><span class="vw-d">Burton’s words and his own notes. Nothing added.</span></span></label>
+</fieldset>
+</section>
 <main id="main" tabindex="-1">
 <article class="prose author">
   <h1>Aristotle</h1>

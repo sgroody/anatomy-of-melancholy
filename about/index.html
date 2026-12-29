@@ -11,8 +11,9 @@
 <meta name="theme-color" content="#1c1a17" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="../assets/fonts.css">
 <link rel="stylesheet" href="../assets/edition.css">
-<script>try{var s=JSON.parse(localStorage.getItem("burton-settings")||"{}"),d=document.documentElement;if(s.theme&&s.theme!=="auto")d.dataset.theme=s.theme;if(s.size&&s.size!=="m")d.dataset.size=s.size;if(s.spacing&&s.spacing!=="book")d.dataset.spacing=s.spacing;if(s.latin&&s.latin!=="oxblood")d.dataset.latin=s.latin;if(s.laLight)d.style.setProperty("--la-c-light",s.laLight);if(s.laDark)d.style.setProperty("--la-c-dark",s.laDark);}catch(e){}</script>
+<script>try{var s=JSON.parse(localStorage.getItem("burton-settings")||"{}"),d=document.documentElement;if(s.theme&&s.theme!=="auto")d.dataset.theme=s.theme;if(s.size&&s.size!=="m")d.dataset.size=s.size;if(s.spacing&&s.spacing!=="book")d.dataset.spacing=s.spacing;if(s.latin&&s.latin!=="oxblood")d.dataset.latin=s.latin;if(s.view)d.dataset.view=s.view;if(s.laLight)d.style.setProperty("--la-c-light",s.laLight);if(s.laDark)d.style.setProperty("--la-c-dark",s.laDark);}catch(e){}</script>
 <script type="module" src="../assets/edition.js"></script>
+<noscript><style>.part[hidden] { content-visibility: visible; }</style></noscript>
 <script data-goatcounter="https://sgroody.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body class="mode-gloss profile-private page-about">
@@ -32,7 +33,7 @@
 <a class="search-link" href="../search/" aria-label="Search" title="Search"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg></a>
 <button class="settings-toggle" type="button" aria-expanded="false" aria-controls="settings" aria-label="Reading options" title="Reading options">Aa</button>
 <button class="theme-toggle" type="button" aria-label="Dark or light" title="Dark or light"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M15.5 12.5A6.5 6.5 0 0 1 7.5 4.5a6.5 6.5 0 1 0 8 8z"/></svg></button>
-<button class="print-toggle" type="button" aria-pressed="false" aria-label="The text as printed, with Burton’s own notes only" title="As printed: Burton’s text and his own notes, nothing added"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 2.5h12v15H4z"/><path d="M6.5 6h5.5M6.5 8.5h5.5M6.5 11h5.5M6.5 13.5h4" stroke-width="1.1"/><path d="M13.8 6v2.2M13.8 10.6v1.6" stroke-width="1.1"/></svg></button>    </div>
+<button class="view-toggle" type="button" aria-expanded="false" aria-controls="views" aria-label="Change how much the page shows" title="View"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M1.5 3.5h17v13h-17z"/><path d="M7 7h6M7 10h6M7 13h6" stroke-width="1.1"/><g class="vi-full" stroke-width="1.1"><path d="M3.4 7h2M3.4 9h2M3.4 11h2M3.4 13h2M14.6 7h2M14.6 9h2M14.6 11h2M14.6 13h2"/></g><g class="vi-quiet" stroke-width="1.1"><path d="M3.4 10h2M14.6 7h2M14.6 12h2"/></g><g class="vi-print" stroke-width="1.1"><path d="M14.6 7h2M14.6 12h2"/></g></svg></button>    </div>
   </div>
   <nav class="crumbs" aria-label="Breadcrumb"><ol>
     <li><a href="../contents/">Contents</a></li>
@@ -85,10 +86,12 @@
     </div>
 </section>
 <section class="opt-panel" id="op-margins" role="tabpanel" aria-labelledby="ot-margins">
-    <p class="opt-bare-note">The text is showing as printed, so only Burton’s own notes appear. Turn that off under More to use these.</p>
+<p class="opt-bare-note">The page is showing as printed, with Burton’s own notes only. <button type="button" class="link-btn open-views">Choose another view</button> to use these.</p>
+    <p class="opt-quiet-note">In the Quiet view, most of these wait behind a click, and nothing a language model wrote is shown, except a translation where no person has made one.</p>
     <label class="opt-sw"><span class="opt-mb opt-mb-a" aria-hidden="true">a</span> <span class="opt-bt">Burton’s notes<small>what he printed in the margin</small></span> <input type="checkbox" role="switch" name="nBurton"></label>
     <label class="opt-sw"><span class="opt-mb opt-mb-tr" aria-hidden="true">tr</span> <span class="opt-bt">Translations<small>of the Latin, Greek and the rest</small></span> <input type="checkbox" role="switch" name="nTrans"></label>
-    <label class="opt-sw"><span class="opt-mb opt-mb-g" aria-hidden="true">note</span> <span class="opt-bt">Gowland’s notes<small>who, what, and old words</small></span> <input type="checkbox" role="switch" name="nGowland"></label>    <label class="opt-sw"><span class="opt-mb opt-mb-c" aria-hidden="true">§</span> <span class="opt-bt">Citations written out<small>“Hor.” becomes Horace</small></span> <input type="checkbox" role="switch" name="nCites"></label>
+    <label class="opt-sw"><span class="opt-mb opt-mb-o" aria-hidden="true">Au.</span> <span class="opt-bt">Author trans.<small>where Burton’s own English gives the sense</small></span> <input type="checkbox" role="switch" name="nOwn"></label>
+    <label class="opt-sw"><span class="opt-mb opt-mb-g" aria-hidden="true">note</span> <span class="opt-bt">Gowland’s notes<small>who, what, and old words</small></span> <input type="checkbox" role="switch" name="nGowland"></label>    <label class="opt-sw"><span class="opt-mb opt-mb-c" aria-hidden="true">§</span> <span class="opt-bt">Citations written out<small>“Hor.” becomes Horace, in his notes and beside his text</small></span> <input type="checkbox" role="switch" name="nCites"></label>
     <label class="opt-sw"><span class="opt-mb opt-mb-k" aria-hidden="true">§</span> <span class="opt-bt">Bible verses<small>from the King James</small></span> <input type="checkbox" role="switch" name="nKjv"></label>
     <label class="opt-sw"><span class="opt-mb opt-mb-w" aria-hidden="true">word</span> <span class="opt-bt">More old words<small>those Gowland passes over, from Webster 1913 or a model</small></span> <input type="checkbox" role="switch" name="glosses"></label>
     <label class="opt-sw"><span class="opt-mb opt-mb-r" aria-hidden="true">°</span> <span class="opt-bt">Lost sidenotes<small>Burton’s, left out of Gowland’s edition</small></span> <input type="checkbox" role="switch" name="nRestored"></label>
@@ -101,12 +104,7 @@
 <label class="seg-opt"><input class="sr-only" type="radio" name="order" value="human"><span>Dell &amp; J.-S.</span></label>        <label class="seg-opt"><input class="sr-only" type="radio" name="order" value="machine"><span>Machine</span></label>
       </div>
     </div>
-    <label class="opt-ck"><input type="checkbox" name="cites"> <span class="opt-bt">Keep Burton’s abbreviated citations</span></label>
-    <label class="opt-ck"><input type="checkbox" name="gowland"> <span class="opt-bt">Gowland’s translations in the line, in brackets</span></label>
-    <label class="opt-ck"><input type="checkbox" name="pages"> <span class="opt-bt">Penguin page numbers</span></label>    <label class="opt-ck"><input type="checkbox" name="textonly"> <span class="opt-bt">As printed in 1651: Burton’s text and his own notes only</span></label>
-    <label class="opt-ck"><input type="checkbox" name="calm"> <span class="opt-bt">Fade the notes until pointed at</span></label>
-    <label class="opt-ck"><input type="checkbox" name="cleanProse"> <span class="opt-bt">Underline names only when pointed at</span></label>
-    <label class="opt-ck"><input type="checkbox" name="hairline"> <span class="opt-bt">Line at the top showing how far you’ve read</span></label>
+    <label class="opt-ck"><input type="checkbox" name="pages"> <span class="opt-bt">Penguin page numbers</span></label>    <label class="opt-ck"><input type="checkbox" name="hairline"> <span class="opt-bt">Line at the top showing how far you’ve read</span></label>
     <div class="opt-latin" role="radiogroup" aria-label="Colour of the Latin">
       <span class="opt-l" aria-hidden="true">Colour of the Latin</span>
       <div class="sw-group">
@@ -119,44 +117,65 @@
     </div>
 <p class="opt-tokey"><a href="../settings/#key">Key to the colours and signs</a></p></section>
 <p class="settings-more"><button type="button" class="reset">Reset</button> <a href="../settings/">All options on one page</a> <span class="saved" role="status" aria-live="polite"></span></p></div>
+<section id="views" class="settings views" aria-label="View" hidden>
+  <div class="vw-hd"><p id="vw-h">How much to show</p><button type="button" class="settings-close" aria-label="Close" title="Close">×</button></div>
+  <fieldset aria-labelledby="vw-h"><label class="vw-o"><input class="sr-only" type="radio" name="view" value="full" checked><svg viewBox="0 0 90 54" aria-hidden="true" focusable="false" fill="none"><path class="vt" d="M29 8h32M29 13h32M29 18h32M29 23h24M29 30h32M29 35h32M29 40h32M29 45h28"/><path class="vr" d="M5 8h18M5 11h13M5 30h17M5 33h11"/><path class="vg" d="M5 17h18M5 20h16M5 23h9M5 40h18M5 43h15"/><path class="vc" d="M67 21h17M67 24h9M67 45h14"/><path class="vb" d="M67 8h18M67 11h12M67 33h18M67 36h14"/></svg><span><span class="vw-n">Annotated</span><span class="vw-d">Every note and translation, in the margins.</span></span></label>
+<label class="vw-o"><input class="sr-only" type="radio" name="view" value="quiet"><svg viewBox="0 0 90 54" aria-hidden="true" focusable="false" fill="none"><path class="vt" d="M29 8h32M29 13h32M29 18h32M29 23h24M29 30h32M29 35h32M29 40h32M29 45h28"/><path class="vr" d="M5 30h17M5 33h11"/><path class="vb" d="M67 8h18M67 11h12M67 33h18M67 36h14"/><path class="vq" d="M33 15.4h9M49 25.2h0M44 20.4h11M31 42.4h12"/></svg><span><span class="vw-n">Quiet</span><span class="vw-d">Burton’s notes, and a translation where you need one. Click a dotted word for more. No machine notes.</span></span></label>
+<label class="vw-o"><input class="sr-only" type="radio" name="view" value="print"><svg viewBox="0 0 90 54" aria-hidden="true" focusable="false" fill="none"><path class="vt" d="M29 8h32M29 13h32M29 18h32M29 23h24M29 30h32M29 35h32M29 40h32M29 45h28"/><path class="vb" d="M67 8h18M67 11h12M67 33h18M67 36h14"/></svg><span><span class="vw-n">As printed</span><span class="vw-d">Burton’s words and his own notes. Nothing added.</span></span></label>
+</fieldset>
+</section>
 <main id="main" tabindex="-1">
-<article class="prose guide about-essay">
+<article class="prose guide about-page">
   <h1>About</h1>
-  <p class="guide-lead">Robert Burton’s <cite>The Anatomy of Melancholy</cite> (1621, here in the sixth edition of 1651 as edited by Angus Gowland for Penguin Classics, 2021) dissects melancholy through everything he had read. Everything this reader adds sits quietly at the page’s edge—below, the page explains itself in its own margins (point at any phrase or card to light its pair).</p>
+  <p class="guide-lead">Robert Burton’s <cite>The Anatomy of Melancholy</cite> first appeared in 1621, and he went on adding to it for the rest of his life. The text here is the sixth edition, of 1651, as edited by Angus Gowland for Penguin Classics (2021), who modernized the spelling and left out some of Burton’s sidenotes.</p>
 
-  <h2>How to read Burton here</h2>
-  <div class="ae-grid">
-    <div class="ae-prose">
-      <p>Burton argues in two voices: nimble seventeenth-century English and a tide of <span class="ae-hi g-la" data-ae="lat" tabindex="0" lang="la">verba antiqua</span> (with <span class="g-grc" lang="grc">μελαγχολία</span> and <span class="g-enm">Old English</span> beside it). Every translation keeps its language’s colour so it never masquerades as Burton’s own prose; <span class="ae-hi" data-ae="bur" tabindex="0">his own notes<sup class="g-burton">a</sup></span> carry a rubric rule beside his words, while <span class="g-k">Author trans.</span> flags places where he Englishes the Latin himself. Restored 1638/nineteenth-century notes appear in grey behind <span class="g-k">°</span> when enabled.</p>
-      <p>Abbreviated references stay off the sentence: the authority’s name remains in prose, a quiet <span class="ae-hi g-cite" data-ae="cit" tabindex="0">§</span> holds the locus in the margin (and <span class="g-k g-bible">KJV</span> Bible verses unfold inline), and any underlined <span class="ae-hi ok-ul" data-ae="nam" tabindex="0">Galen</span> or cross-reference opens an in-page card on hover or opens cleanly in a <b>Side Peek</b> pane on click without losing your spot. On wide windows, Gowland’s commentary stands in the left margin, marked in colour without shouting. You can tune spacing, quiet margins, or return to <em>As printed (1651)</em> anytime under <a href="../settings/">Reading options</a> (or <span aria-hidden="true">Aa</span>).</p>
-    </div>
-    <div class="ae-margin">
-      <div class="ae-card ae-card-bur" data-ae="bur" tabindex="0"><span class="ae-box">a</span> Burton’s own sidenote stays under his rubric rule, with shorthand references spelled out cleanly in place (point for original abbreviations).</div>
-      <div class="ae-card ae-card-tr" data-ae="lat" tabindex="0"><span class="ae-tx">ancient words</span> — Translations sit on a dotted line in their language’s colour and expand older terms like <button type="button" class="term-chip" data-term="per consensum" aria-expanded="false">by consent</button> inline on click. <span class="mn-src"><span class="src-m" title="Dell &amp; Jordan-Smith (1927)">dj</span></span> <span class="prov" role="img" tabindex="0" aria-label="Machine provenance example" title="Machine items show model, prompt, and date on hover"></span></div>
-      <div class="ae-card ae-card-cit" data-ae="cit" tabindex="0"><span class="g-cite">§</span> Galen, <i>De locis affectis</i>, bk 3 <span class="ae-sub">(Burton’s original shorthand stays on hover and behind <i>Keep Burton’s abbreviated citations</i>).</span></div>
-      <div class="ae-card ae-card-gw" data-ae="nam" tabindex="0"><i style="color:var(--k-expl)">Galen</i> — Gowland’s explanatory, gloss, and source notes stay colour-cued beside his headwords. <span class="mn-src"><span class="src-m" title="Gowland 2021">g</span></span></div>
-    </div>
-  </div>
+  <h2>Three ways to read it</h2>
+  <ul class="ab-views">    <li><svg viewBox="0 0 90 54" aria-hidden="true" focusable="false" fill="none"><path class="vt" d="M29 8h32M29 13h32M29 18h32M29 23h24M29 30h32M29 35h32M29 40h32M29 45h28"/><path class="vr" d="M5 8h18M5 11h13M5 30h17M5 33h11"/><path class="vg" d="M5 17h18M5 20h16M5 23h9M5 40h18M5 43h15"/><path class="vc" d="M67 21h17M67 24h9M67 45h14"/><path class="vb" d="M67 8h18M67 11h12M67 33h18M67 36h14"/></svg><b>Annotated</b><span>Every note and translation, in the margins.</span></li>    <li><svg viewBox="0 0 90 54" aria-hidden="true" focusable="false" fill="none"><path class="vt" d="M29 8h32M29 13h32M29 18h32M29 23h24M29 30h32M29 35h32M29 40h32M29 45h28"/><path class="vr" d="M5 30h17M5 33h11"/><path class="vb" d="M67 8h18M67 11h12M67 33h18M67 36h14"/><path class="vq" d="M33 15.4h9M49 25.2h0M44 20.4h11M31 42.4h12"/></svg><b>Quiet</b><span>Burton’s notes, and a translation where you need one. Click a dotted word for more. No machine notes.</span></li>    <li><svg viewBox="0 0 90 54" aria-hidden="true" focusable="false" fill="none"><path class="vt" d="M29 8h32M29 13h32M29 18h32M29 23h24M29 30h32M29 35h32M29 40h32M29 45h28"/><path class="vb" d="M67 8h18M67 11h12M67 33h18M67 36h14"/></svg><b>As printed</b><span>Burton’s words and his own notes. Nothing added.</span></li>  </ul>
+  <p>Every chapter opens in <i>Annotated</i>. To change it, press <span class="ab-sign"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M1.5 3.5h17v13h-17z"/><path d="M7 7h6M7 10h6M7 13h6" stroke-width="1.1"/><g class="vi-full" stroke-width="1.1"><path d="M3.4 7h2M3.4 9h2M3.4 11h2M3.4 13h2M14.6 7h2M14.6 9h2M14.6 11h2M14.6 13h2"/></g><g class="vi-quiet" stroke-width="1.1"><path d="M3.4 10h2M14.6 7h2M14.6 12h2"/></g><g class="vi-print" stroke-width="1.1"><path d="M14.6 7h2M14.6 12h2"/></g></svg></span> at the top of the page. Your choice is remembered. <a href="../settings/">Reading options</a> switches each kind of note on or off, and sets the type.</p>
 
-  <h2>Where every addition comes from</h2>
-  <div class="ae-grid">
-    <div class="ae-prose">
-      <p>Every translation, gloss, and expanded reference carries the sign of its hand; pointing at a sign names the source in full:</p>
-      <ul class="ae-sources">
-<li><span class="mn-src"><span class="src-m">g</span></span> <b>Gowland (2021)</b> — bracketed translations and endnotes from the Penguin edition (brackets off by default).</li>        <li><span class="mn-src"><span class="src-m">dj</span></span> <b>Dell &amp; Jordan-Smith (1927)</b> — human English renderings, preferred wherever available.</li>
-        <li><span class="mn-src"><span class="src-m">dm</span></span> <b>Democritus Minor’s edition</b> — restored sidenotes from Karl Hagen’s Gutenberg text (#10800, vs 1638), matched by rule.</li>
-        <li><span class="mn-src"><span class="src-m">w</span></span> <b>Webster (1913)</b> — obsolete-word glosses chosen per sentence by claude-opus-5-5 (unlisted senses show <span class="prov" role="img" tabindex="0" aria-label="Model provenance sign" title="Model, prompt, and date shown on hover"></span>).</li>
-        <li><span class="mn-src"><span class="src-m">kjv</span></span> <b>King James Bible</b> — Gutenberg #10 &amp; #124 (note Burton occasionally follows Vulgate Psalm numbering).</li>
-        <li><span class="prov" role="img" tabindex="0" aria-label="Language model provenance sign" title="Language model output: prompt and date shown on hover"></span> <b>Language model</b> — unreviewed machine translation, expansion, or note unless marked otherwise; author dates match uniquely against Wikidata (CC0).</li>
-      </ul>
-    </div>
-    <div class="ae-margin">
-      <div class="ae-card"><span class="mn-h">Honest Attributions</span> Every quotation source distinguishes <em>Burton cites</em> (repeating his note), <em>Probably</em> (a reasoned guess), and verified <em>Source</em> (exact corpus rule match).</div>
-    </div>
-  </div>
+  <h2>The notes, and their colours</h2>
+  <p>Each kind of note has a colour, and the words it explains are lit when you point at it. The examples are from the book.</p>
+  <dl class="ab-kinds">
+    <dt><span class="ab-sw" style="background:var(--accent)" aria-hidden="true"></span><span style="color:var(--accent)">Burton’s note</span></dt>
+    <dd>What he printed in the margin himself, always on the right. His shortened references are written out.<span class="ab-x ab-x-burton"><i class="ab-lem">Virg. 4 Aen.</i> — Virgil, Aeneid, 4.</span></dd>
+    <dt><span class="ab-sw" style="background:var(--la)" aria-hidden="true"></span><span style="color:var(--la)">Translation</span></dt>
+    <dd>In the colour of the language it comes from: <span style="color:var(--la)">Latin</span>, <span style="color:var(--grc)">Greek</span>, <span style="color:var(--enm)">Middle English</span>, <span style="color:var(--modern)">Italian, French and the rest</span>.<span class="ab-x ab-x-trans" data-resp="gowland"><i class="ab-lem">angor animi</i> — a torment of the mind <span class="mn-src"><span class="src-m src-g" role="img" title="Gowland 2021" aria-label="Gowland">g</span></span></span></dd>
+    <dt><span class="ab-sw" style="background:var(--la)" aria-hidden="true"></span><span style="color:var(--la)">Author trans.</span></dt>
+    <dd>Burton’s own English for the Latin, which he often gives in the next breath.<span class="ab-x ab-x-own"><i class="ab-lem">Unde es?</i> — “Whence comest”</span></dd>
+    <dt><span class="ab-sw" style="background:var(--k-gloss)" aria-hidden="true"></span><span style="color:var(--k-gloss)">Gloss</span></dt>
+    <dd>What an old word means.<span class="ab-x ab-x-gloss" data-resp="gowland"><i class="ab-lem">purblind</i> — Partially blind or short-sighted. <span class="mn-src"><span class="src-m src-g" role="img" title="Gowland 2021" aria-label="Gowland">g</span></span></span></dd>
+<dt><span class="ab-sw" style="background:var(--k-expl)" aria-hidden="true"></span><span style="color:var(--k-expl)">Explanation</span></dt>
+    <dd>Who a person was, what a thing or a place is, what Burton is hinting at.<span class="ab-x ab-x-expl" data-resp="gowland"><i class="ab-lem">Sophies</i> — The Persian emperors of the Safavid dynasty. <span class="mn-src"><span class="src-m src-g" role="img" title="Gowland 2021" aria-label="Gowland">g</span></span></span></dd>
+    <dt><span class="ab-sw" style="background:var(--k-cite)" aria-hidden="true"></span><span style="color:var(--k-cite)">Source</span></dt>
+    <dd>Where a story or a phrase comes from, when Burton doesn’t say.<span class="ab-x ab-x-source" data-resp="gowland"><i class="ab-lem">as Martha … purpose</i> — Luke 10:40–41. <span class="mn-src"><span class="src-m src-g" role="img" title="Gowland 2021" aria-label="Gowland">g</span></span></span></dd>    <dt><span class="ab-sw" style="background:var(--k-cite)" aria-hidden="true"></span><span style="color:var(--k-cite)">Reference</span></dt>
+    <dd>An author or a book Burton names in his own sentence, written out. It begins with §.<span class="ab-x ab-x-cites"><span class="ab-lem">§</span> Strabo, book 5</span></dd>
+    <dt><span class="ab-sw" style="background:var(--k-bible)" aria-hidden="true"></span><span style="color:var(--k-bible)">Bible verse</span></dt>
+    <dd>The verse he refers to, from the King James version. Also marked §.<span class="ab-x ab-x-bible"><span class="ab-lem">§</span> Proverbs 6:27: Can a man take fire in his bosom, and his clothes not be burned? <span class="mn-src"><span class="src-m src-kjv" role="img" title="The King James Bible (1611)" aria-label="King James Bible">kjv</span></span></span></dd>
+    <dt><span class="ab-sw ab-deg" aria-hidden="true">°</span>Lost sidenote</dt>
+    <dd>One of Burton’s that Gowland’s edition leaves out. These are off until you switch them on.</dd>
+  </dl>
+  <p>A <span class="ok-ul">name</span> with a line under it is an author Burton cites. Point at it to see who that is, and click for every place he cites them. The <a href="../settings/#key">full key</a> has the rest of the signs.</p>
+
+  <h2>Who made each part</h2>
+  <p>A small sign after a translation or a note says where it came from.</p>
+  <dl class="ab-signs">
+<dt><span class="mn-src"><span class="src-m">g</span></span></dt><dd><b>Angus Gowland</b> (2021): translations and notes from the Penguin edition.</dd>    <dt><span class="mn-src"><span class="src-m">dj</span></span></dt><dd><b>Floyd Dell and Paul Jordan-Smith</b> (1927): translations.</dd>
+    <dt><span class="mn-src"><span class="src-m">dm</span></span></dt><dd><b>Democritus Minor</b> (nineteenth century): Burton’s sidenotes that Gowland left out, from Karl Hagen’s Project Gutenberg text (no. 10800). They are off until you switch them on.</dd>
+    <dt><span class="mn-src"><span class="src-m">w</span></span></dt><dd><b>Webster’s dictionary</b> (1913): meanings of old words, the sense for each sentence chosen by a language model (claude-opus-5-5).</dd>
+    <dt><span class="mn-src"><span class="src-m">kjv</span></span></dt><dd><b>The King James Bible</b>, from Project Gutenberg (nos. 10 and 124). Burton sometimes follows the Vulgate’s numbering of the Psalms.</dd>
+    <dt><span class="prov" role="img" tabindex="0" aria-label="Sign of a language model’s work" title="On a page, this names the model, the prompt and the date"></span></dt><dd><b>A language model</b>: translations, references and notes that no person has checked unless the sign says so. Point at the sign to see which model, and when. <i>Quiet</i> leaves all of these out, except a translation where no person has made one, and that waits behind a click.</dd>
+  </dl>
+  <p>Burton often quotes from memory, and names the wrong author. So the source of a quotation is given in one of three ways: <i>Burton cites</i> repeats what he says; <i>probably</i> is a reasoned guess; <i>source</i> means the words were found in that work.</p>
 
   <h2>Finding your way</h2>
-  <p><a href="../contents/">Contents</a> lists the whole book, with the celebrated passages to dip into, Burton’s own synopses, and <em>Sortes Burtonianae</em>, which opens a page at random. <a href="../search/">Search</a> scans Burton’s text, notes, and (optionally) translations, offline once loaded. <a href="../settings/#key">Reading options</a> holds the key to the colours and signs. <a href="../argument/">The Argument of the Frontispiece</a> pairs every engraving panel with its stanza; <a href="../authors/">Sources</a> indexes every cited authority; <a href="../glossary/">Glossary</a> collects humoral terms, apothecary signs, and shorthand locators; and <a href="../table/">Index</a> preserves Burton’s 1624 alphabetical <i>Table</i>, linked page by page to the Penguin text.</p>
+  <ul class="ab-ways">
+    <li><a href="../contents/">Contents</a>: the whole book, the celebrated passages, and Burton’s own synopses</li>
+    <li><a href="../search/">Search</a>: his text and notes, and the translations if you like</li>
+    <li><a href="../authors/">Sources</a>: every author he cites, and where</li>
+    <li><a href="../glossary/">Glossary</a>: humours, apothecaries’ signs and Latin formulas</li>
+    <li><a href="../table/">Index</a>: Burton’s own table of 1624, linked to the page each entry refers to</li>
+    <li><a href="../argument/">The Argument of the Frontispiece</a>: the engraved title page, panel by panel</li>
+  </ul>
 
   <h2 id="praise">In praise of the book</h2>
   <ul class="praise">
@@ -171,7 +190,7 @@
     <li>“An excellent book… wherein he hath piled up variety of much excellent learning.” <cite>Thomas Fuller</cite></li>
   </ul>
 
-  <h2>Text, machine ledger, and rights</h2>
+  <h2>Rights</h2>
   <p>This is a <strong>private build</strong> for personal study. It includes text and editorial matter from Gowland’s edition, © Penguin Books and Angus Gowland, and must not be distributed. All 159 units work offline once cached.</p>
 
   <details class="about-colophon">
