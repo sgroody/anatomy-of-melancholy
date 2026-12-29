@@ -54,10 +54,21 @@ SKIP_CHIP_FORMS = {
 }
 
 
+def reader_notes() -> dict[str, str]:
+    """Notes worded for readers, by a term's first Latin form. data/glossary.yaml's own notes instruct the translator
+    and go into every translation prompt, so they are not reworded there."""
+    path = paths.DATA / "manual" / "glossary-reader-notes.yaml"
+    return yaml.safe_load(path.read_text(encoding="utf-8"))["notes"] if path.exists() else {}
+
+
+def _note(item: dict, words: dict[str, str]) -> str:
+    return words.get(str((item.get("latin") or [""])[0])) or str(item.get("note") or "").strip()
+
+
 def chips_data() -> list[dict]:
     """Curated humoral & apothecary glossary items for inline Nutshell term chips (AB-9 S3)."""
     raw = yaml.safe_load((paths.DATA / "glossary.yaml").read_text(encoding="utf-8"))
-    out = []
+    out, words = [], reader_notes()
     for item in raw.get("terms", []):
         raw_forms = [str(f) for f in (item.get("latin") or []) + (item.get("render") or [])]
         forms = []
@@ -72,7 +83,7 @@ def chips_data() -> list[dict]:
             continue
         renders = [str(r) for r in (item.get("render") or [])]
         head = str((item.get("latin") or [forms[0]])[0])
-        note = str(item.get("note") or "").strip() or f'Burton / humoral rendering: {", ".join(renders)}'
+        note = _note(item, words) or f'Burton / humoral rendering: {", ".join(renders)}'
         out.append({
             "head": head,
             "render": ", ".join(renders),
@@ -85,14 +96,14 @@ def chips_data() -> list[dict]:
 def collect(apages: dict | None = None) -> dict:
     """Load data/glossary.yaml and return sections for glossary.html."""
     raw = yaml.safe_load((paths.DATA / "glossary.yaml").read_text(encoding="utf-8"))
-    medical, apoth = [], []
+    medical, apoth, words = [], [], reader_notes()
     for item in raw.get("terms", []):
         forms = item.get("latin", [])
         row = {
             "forms": ", ".join(forms),
             "forms_parts": _wrap_symbols(", ".join(forms)),
             "render": ", ".join(item.get("render", [])),
-            "note": item.get("note", ""),
+            "note": _note(item, words),
         }
         if forms and forms[0] in APOTHECARY:
             apoth.append(row)

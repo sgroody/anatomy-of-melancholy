@@ -17,12 +17,13 @@ from .checks import Result
 
 AXE = paths.ROOT / "tests" / "browser" / "node_modules" / "axe-core" / "axe.min.js"
 
-# 22 pages: every page type, the densest and longest units, Greek, verse, lists, a Gowland page, a synopsis,
+# 25 pages: every page type, the densest and longest units, Greek, verse, lists, a Gowland page, a synopsis,
 # the search page.
-SAMPLE = ["", "about/", "settings/", "search/", "p1/", "p2/", "p3/", "p1/synopsis/", "argument/", "dedication/", "abstract/", "djr/",
+SAMPLE = ["", "contents/", "authors/", "glossary/", "about/", "settings/", "search/", "p1/", "p2/", "p3/",
+          "p1/synopsis/", "argument/", "dedication/", "abstract/", "djr/",
           "lectori/", "heraclite/", "1.1.1.1/", "1.1.1.2/", "1.1.3.2/", "3.2.4.1/", "1.2.4.6/", "2.3.3.1/",
           "3.2.5.5/", "2.4.1.3/"]
-LIMIT_REM = 14  # must match edition.js: past this, the notes before a note are shortened
+LIMIT_REM = 14  # must match edition.js (one margin; 20 where there are two): past this, notes are shortened
 # Nothing is held back any more (owner, 2026-11-04): a run of notes already shortened to one line may still drift past
 # LIMIT_REM on a narrow wide window (djr at 1,100 px: 24.7 rem); twice the limit is the bound
 DRIFT_BOUND_REM = 2 * LIMIT_REM
@@ -172,6 +173,13 @@ def keyboard_check(profile: str = "private") -> Result:
         pg.keyboard.press("Enter")
         step(pg.is_visible("#settings"), "Enter on Reading options should open the panel")
         step("input" in focused(pg), f"opening the panel should focus an option, got {focused(pg)}")
+        # three tabs (2026-12-29): the arrow keys move between them, and each shows its own options
+        pg.focus("#settings [role=tab][aria-selected=true]")
+        pg.keyboard.press("ArrowRight")
+        step(pg.is_visible('#settings input[name="glosses"]') and not pg.is_visible("#settings #op-page"),
+             "ArrowRight on the options' tabs should open the Margins tab")
+        pg.keyboard.press("ArrowLeft")
+        pg.focus('#settings input[name="mode"]:checked')
         pg.keyboard.press("ArrowDown")  # radio group: moves the choice
         step(pg.evaluate("document.body.classList.contains('mode-interlinear')"),
              "ArrowDown in the language radios should switch to interlinear")
@@ -221,6 +229,29 @@ def keyboard_check(profile: str = "private") -> Result:
         pg.keyboard.press("Escape")
         closed = not pg.evaluate(f"document.getElementById({note_id!r}).matches(':popover-open, .open')")
         step(closed and focused(pg).startswith("a#ref-"), f"Esc should close the note and refocus its marker, got {focused(pg)}")
+        ctx.close()
+
+        # 2b. a phone: a tap on a foreign passage opens one panel with its translation, in place of the box (2026-12-29)
+        ctx = b.new_context(viewport={"width": 390, "height": 800}, has_touch=True, is_mobile=True, service_workers="block")
+        pg = ctx.new_page()
+        pg.goto(base + unit)
+        pg.wait_for_timeout(400)
+        spot = pg.evaluate("""() => { const f = [...document.querySelectorAll('.unit p .fp')].find((e) =>
+            !e.closest('.sidenote') && document.getElementById('mt-' + e.dataset.fid) && e.querySelector('.fo').getClientRects().length);
+            if (!f) return null; f.scrollIntoView({block: 'center', behavior: 'instant'});
+            const r = f.querySelector('.fo').getClientRects()[0]; return [r.left + r.width / 2, r.top + r.height / 2]; }""")
+        if spot:
+            pg.touchscreen.tap(*spot)
+            pg.wait_for_timeout(400)
+            boxes = "[...document.querySelectorAll('.unit .fp > .ft')].filter((e) => e.offsetHeight).length"
+            step(pg.evaluate("""() => { const s = document.querySelector('.note-sheet:popover-open');
+                 const r = s?.getBoundingClientRect(); return !!s && s.innerText.trim().length > 5 && r.left >= 0
+                 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1; }"""),
+                 "a tap on a foreign passage should open the panel at the foot of the screen")
+            step(pg.evaluate(boxes) == 0, "no translation box should hang over the text while the panel is open")
+            pg.keyboard.press("Escape")
+            pg.wait_for_timeout(200)
+            step(not pg.evaluate("!!document.querySelector('.note-sheet:popover-open')"), "Esc should close the panel")
         ctx.close()
 
         # 3. settings page: choices persist across pages and reloads; reset restores defaults
@@ -322,6 +353,8 @@ LAYOUT_JS = """() => {
   const more = [...document.querySelectorAll('.sn-more')];
   return {notes: notes.length, laid: laid.length, stacked: notes.length - laid.length, stacks: more.length,
           folded: document.querySelectorAll('.mn-fold').length,
+          // Burton's own notes are always in the right margin (owner, 2026-12-28)
+          burtonLeft: laid.filter(([, n], i) => n.matches('.sidenote') && rects[i].width && rects[i].right <= box.left + 0.5).length,
           overlaps, maxDrift: Math.round(maxDrift * 10) / 10, inText: outside, aboveTop, underZone,
           left: rects.filter(r => r.width > 0 && r.height > 0 && r.right <= box.left + 0.5).length};
 }"""
@@ -391,6 +424,8 @@ def layout_check(profile: str = "private") -> Result:
                     r.fail(f"{u} at {width}px ({mode}): {m['underZone']} notes under the page signs or off the window")
                 if width >= 1600 and not m["left"] and m["notes"] > 10:
                     r.fail(f"{u} at {width}px: no item in the left margin")
+                if m["burtonLeft"]:
+                    r.fail(f"{u} at {width}px: {m['burtonLeft']} of Burton's own notes in the left margin")
                 if u == "3.2.4.1" and width == 1280:
                     r.counts["densest_3.2.4.1"] = f"{m['notes']} notes, {m['folded']} shortened, {m['stacked']} held back"
             ctx.close()

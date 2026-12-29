@@ -13,6 +13,7 @@ import shutil
 import struct
 import unicodedata
 from collections import Counter
+from copy import deepcopy
 from datetime import date
 from pathlib import Path
 
@@ -96,63 +97,6 @@ def options_sample() -> Markup:
         "</div></div></div>")
     return Markup(html_)
 
-
-def front_specimen(unit_html: str, author_info: dict) -> Markup:
-    """The front page's "How a page looks" (owner, 2026-11-21: "a representative text that responds in the same way
-    when you interact with it"): the options' sample lines of Burton set as a page of this reader sets them, his text
-    and its margin, each sign lighting its pair as in the reader, the names opening who they were. The translation
-    is the one the reader shows first (Gowland's in the private build), taken from the rendered page; the citation,
-    obsolete-word gloss, and the names from their layers. No machine's sign: the front page shows none (owner,
-    2026-11-21, recorded in CLAUDE.md); each item carries its sign on its own page."""
-    from lxml import html as lhtml
-
-    from .render import esc as resc
-    from .render import src_mark
-    tr = json.loads((paths.LAYERS / "translations" / f"{SAMPLE_UNIT}.json").read_text(encoding="utf-8"))
-    fid = next(k for k, r in tr.items() if r["text"] == SAMPLE_TEXT[4])
-    tree = lhtml.fromstring(unit_html)
-    ft = tree.xpath(f'//*[@id="tr-{fid}"]')
-    v = ft[0].xpath('.//span[contains(concat(" ", @class, " "), " ft-v ")]')[0] if ft else None
-    if v is None:
-        raise SystemExit(f"front specimen: no translation of {fid} on the {SAMPLE_UNIT} page")
-    en = " ".join(v.xpath('.//span[@class="ft-text"]')[0].text_content().split()).strip("[] ")
-    mark = f' <span class="mn-src">{src_mark(v.get("data-src"))}</span>' if v.get("data-src") != "machine" else ""
-    ic = json.loads((paths.LAYERS / "citations-inline" / f"{SAMPLE_UNIT}.json").read_text(encoding="utf-8"))
-    cite = next(c for c in ic.values() if c["selector"]["in"] == SAMPLE_P and c["raw"].startswith("Hercules"))
-    gl = next(g for g in glosses.layer_items(SAMPLE_UNIT)
-              if g["headword"] == "belike" and g["selector"]["in"] == SAMPLE_P)
-    root = etree.parse(str(paths.TEXT / f"{SAMPLE_UNIT}.xml")).getroot()
-    p = next(e for e in root.iter(T("p")) if e.get("{http://www.w3.org/XML/1998/namespace}id") == "u" + SAMPLE_P)
-    notes = [" ".join(public_text(n).split()) for n in p.iter(T("note"))]
-    if "Ovid." not in notes:
-        raise SystemExit(f"front specimen: Burton's note \"Ovid.\" is no longer in {SAMPLE_P}")
-
-    def name(key: str, shown: str) -> str:
-        a = author_info[key]
-        return (f'<span class="sp-nm" tabindex="0">{resc(shown)}<span class="sp-who" role="tooltip">'
-                f'<b>{resc(a["name"])}</b> <span class="sp-dates">{resc(a.get("dates") or "")}</span> '
-                f'{resc(a.get("about") or "")} '
-                '<span class="sp-peek-hint">On a reading page, click a name to open it in Side Peek.</span>'
-                '</span></span>')
-    t = [resc(x) for x in SAMPLE_TEXT]
-    html_ = (
-        '<div class="sp" role="group" aria-label="A few lines of Burton as a page of this reader shows them">'
-        f'<p class="sp-h">Burton, {SAMPLE_UNIT} <span class="sp-hint">point at the marked words, or tap them</span></p>'
-        f'<div class="sp-body"><p class="sp-text">… {t[0]}<i>{t[1]}</i>'
-        '<span class="sp-ic" data-k="c" tabindex="0" aria-label="citation">§</span>'
-        f'{t[3].rstrip()}<sup class="sp-ref" data-k="n" tabindex="0" aria-label="Note e">e</sup> '
-        f'<i class="sp-la" data-k="t" tabindex="0" lang="la">{t[4]}</i>{t[5]}<i>{name("hesiod", SAMPLE_TEXT[6])}</i>'
-        f'{t[7]}<span class="sp-glw" data-k="g" tabindex="0">{t[8]}</span>{t[9]} …</p>'
-        '<div class="sp-m">'
-        f'<p class="sp-card sp-sn" data-k="n"><span class="sp-n">e</span> '
-        f'<i>{name("ovid", "Ovid")}</i>.</p>'
-        f'<p class="sp-card sp-tr" data-k="t"><span class="sp-tx">{resc(en)}</span>{mark}</p>'
-        f'<p class="sp-card sp-cc" data-k="c"><span class="sp-k-c" aria-hidden="true">§</span> '
-        f'{resc(cite["display"])}</p>'
-        f'<p class="sp-card sp-gl" data-k="g"><i class="sp-lem-gl">belike</i> — {resc(gl["sense"])} '
-        f'<span class="mn-src">{src_mark("webster1913")}</span></p>'
-        "</div></div></div>")
-    return Markup(html_)
 
 def env() -> Environment:
     e = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=select_autoescape(["html"]),
@@ -453,18 +397,23 @@ def build(units: list[str] | None, *, profile: str) -> dict:
         p = int(part.key[1:])
         first = next(c for c in book.units if c.startswith(f"{p}."))
         div = etree.parse(str(paths.TEXT / f"{first}.xml")).getroot().find(f".//{T('div')}")
-        sub = next((public_text(h) for h in div.iter(T("head")) if h.get("subtype") == "part_title3"), None)
+        head = next((deepcopy(h) for h in div.iter(T("head")) if h.get("subtype") == "part_title3"), None)
+        for lb in head.iter(T("lb")) if head is not None else ():
+            lb.tail = " " + (lb.tail or "")  # a new line in print, one line here: "THE CURE OF / MELANCHOLY"
+        sub = public_text(head) if head is not None else None
         syn_key = f"{part.key}-synopsis"
+        # the synopsis as a tree (M7): Burton's words, the branching read from the sheets, links both ways. It heads the
+        # Partition's page (owner, 2026-12-28) and has a page of its own with the printed sheets
+        tree = synopsis.load(part.key) if syn_key in book.pages else None
+        built = {u: f"{u} {book.pages[u].title}" for u in book.units if u in book.pages}
         page(part.key, f"{part.key}/index.html", "partition.html", page=part, subtitle=sub,
-             sheets=images.synopsis(p, "../", part.title),
-             synopsis=book.pages.get(syn_key),
+             sheets=None if tree else images.synopsis(p, "../", part.title),
+             tree=Markup(synopsis.tree_html(tree, "../", built)) if tree else None,
+             label=synopsis.label(tree) if tree else None,
              contents=Markup(toc_html(book, "../", None, ids=True, only=part)),
              title=part.title, description=f"Burton, The Anatomy of Melancholy: {part.title}")
 
-        # the synopsis as a tree (M7): Burton's words, the branching read from the sheets, links both ways
-        if syn_key in book.pages:
-            tree = synopsis.load(part.key)
-            built = {u: f"{u} {book.pages[u].title}" for u in book.units if u in book.pages}
+        if tree:
             spg = book.pages[syn_key]
             page(syn_key, f"{part.key}/synopsis/index.html", "synopsis.html", page=spg,
                  tree=Markup(synopsis.tree_html(tree, "../../", built)), label=synopsis.label(tree),
@@ -480,11 +429,12 @@ def build(units: list[str] | None, *, profile: str) -> dict:
                                                        zoom_title=True))
         # AB-2 B: pure full-width verse on the front page with a quiet stanza eyebrow hint
         stanzas = Markup(frontispiece.stanzas_html(None, "point at a panel to change"))
-    # the three synopses on the front page, folded so the page fits one screen; resting on a Partition's name opens
-    # it onto its sheets (owner, 2026-11-19: rubric numerals, "&c.")
+    # the three synopses on the contents page, folded; resting on a Partition's name opens it onto its sheets (owner,
+    # 2026-11-19: rubric numerals, "&c.")
     shown = {u: f"{u} {book.pages[u].title}" for u in book.units if u in book.pages}
     have = [p for p in book.partitions if (paths.DATA / "synopses" / f"{p.key}.json").exists()]
-    synopses = {"sheet": Markup(synopsis.front_html([(p.key, p.title, synopsis.load(p.key)) for p in have], "", shown)),
+    outlines = [(p.key, p.title, synopsis.load(p.key)) for p in have]
+    synopses = {"sheet": Markup(synopsis.front_html(outlines, "../", shown)),
                 "pages": [{"n": synopsis.ROMAN.get(p.key, p.key), "href": f"{p.key}/synopsis/"} for p in have]
                 } if have else None
 
@@ -523,7 +473,7 @@ def build(units: list[str] | None, *, profile: str) -> dict:
     page("authors", "authors/index.html", "authors.html", page=book.pages["authors"],
          crumbs=[("Sources", None)], title="Sources",
          description="The authors Burton cites in his sidenotes", authors=alpha, stats=astats,
-         tables=authors_pages.tables_label())
+         tables=authors_pages.tables_label(), drafts=authors_pages.drafts_label(apages))
     for a in alpha:
         page(f"author:{a['id']}", f"authors/{a['id']}/index.html", "author.html", page=None,
              crumbs=[("Sources", "authors/"), (a["name"], None)], title=a["name"],
@@ -554,16 +504,17 @@ def build(units: list[str] | None, *, profile: str) -> dict:
             return m.group(2)
         pages[rel] = dead.sub(keep, pages[rel])
     report["authors"]["links_without_page_unwrapped"] = unwrapped
-    flor = labyrinth.florilegium_home_html("", book.pages, words_by_unit, preview_n=3)
+    flor = labyrinth.florilegium_list_html("../", book.pages, words_by_unit)
+    # the contents page: what the front page held until the owner made it one clear way in (2026-12-29)
+    page("contents", "contents/index.html", "contents.html", page=book.pages["contents"], crumbs=[],
+         title="Contents", description="The contents, celebrated passages and synopses of The Anatomy of Melancholy",
+         contents=Markup(toc_html(book, "../", None, ids=True)), synopses=synopses,
+         florilegium=Markup(flor) if flor else None, has_sortes=bool(s_pool))
     pages["index.html"] = jenv.get_template("home.html").render(
         root="", profile=profile, key="home", crumbs=[], prev=None, next=book.pages[book.order[0]],
-        toc=Markup(""), contents=Markup(toc_html(book, "", None, ids=True)),
-        frontispiece=front, front_map=front_map,
+        toc=Markup(""), frontispiece=front, front_map=front_map,
         argument=book.pages.get("argument"), dedication=book.pages.get("dedication"), stanzas=stanzas,
-        synopses=synopses,
-        florilegium=Markup(flor) if flor else None,
-        has_sortes=bool(s_pool),
-        specimen=front_specimen(pages["3.2.3.1/index.html"], author_info) if "3.2.3.1/index.html" in pages else "",
+        synopses=synopses, florilegium=bool(flor), has_sortes=bool(s_pool),
         title="The Anatomy of Melancholy",
         description="A reading edition of Robert Burton’s Anatomy of Melancholy")
 

@@ -238,7 +238,7 @@ def main(argv: list[str] | None = None) -> int:
 
     s = sub.add_parser("axe", help="axe-core on every page of a built site, both themes (M8: full-site V10)")
     s.add_argument("--profile", choices=["private", "public"], default="private")
-    s.add_argument("--all", action="store_true", help="every page (the default is the 22-page sample)")
+    s.add_argument("--all", action="store_true", help="every page (the default is the 25-page sample)")
 
     s = sub.add_parser("check", help="ingest, verify, build both profiles and verify the site")
     s.add_argument("--unit", action="append")

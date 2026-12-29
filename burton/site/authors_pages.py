@@ -50,6 +50,17 @@ def dates(wd: dict | None) -> str | None:
     return f"{year(b)}–{year(d)}"
 
 
+def drafts_label(pages: dict[str, dict]) -> str:
+    """What the ◇ on the Sources page says: the models, prompts and dates of the descriptions, read from them."""
+    made = sorted({(d["model"], d["prompt"], d["date"]) for p in pages.values() if (d := p.get("draft"))})
+    if not made:
+        return ""
+    who = sorted({(m, p) for m, p, _ in made})
+    days = sorted({d for *_, d in made})
+    when = days[0] if len(days) == 1 else f"{days[0]} to {days[-1]}"
+    return "Machine drafts (" + "; ".join(f"{m}, prompt {p}" for m, p in who) + f", {when})"
+
+
 def tables_label() -> dict:
     p = citations._load(citations.ABBREV)["provenance"]
     checked = p.get("status") == "checked"
