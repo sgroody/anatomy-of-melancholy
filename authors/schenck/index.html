@@ -35,44 +35,81 @@
 <button class="print-toggle" type="button" aria-pressed="false" aria-label="The text as printed, with Burton’s own notes only" title="As printed: Burton’s text and his own notes, nothing added"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 2.5h12v15H4z"/><path d="M6.5 6h5.5M6.5 8.5h5.5M6.5 11h5.5M6.5 13.5h4" stroke-width="1.1"/><path d="M13.8 6v2.2M13.8 10.6v1.6" stroke-width="1.1"/></svg></button>    </div>
   </div>
   <nav class="crumbs" aria-label="Breadcrumb"><ol>
-    <li><a href="../../">Contents</a></li>
+    <li><a href="../../contents/">Contents</a></li>
     <li><a href="../../authors/">Sources</a></li>
     <li><span aria-current="page">Johann Schenck von Grafenberg (Schenkius)</span></li>
   </ol></nav>
   <div class="chapter-hairline" aria-hidden="true"><i></i></div>
 </header>
 <div id="settings" class="settings" hidden>
+<div class="opt-head">
+  <div class="opt-tabs" role="tablist" aria-label="Reading options">
+    <button type="button" role="tab" id="ot-page" aria-controls="op-page" aria-selected="true">Page</button>
+    <button type="button" role="tab" id="ot-margins" aria-controls="op-margins" aria-selected="false" tabindex="-1">Margins</button>
+    <button type="button" role="tab" id="ot-more" aria-controls="op-more" aria-selected="false" tabindex="-1">More</button>
+  </div>
   <button type="button" class="settings-close" aria-label="Close the reading options" title="Close">×</button>
-<div class="opt-grid">
-  <div class="opt-col">
-    <p class="opt-col-h">Page &amp; Type</p>
-    <fieldset class="opt-seg">
-      <legend>Theme</legend>
+</div>
+<section class="opt-panel" id="op-page" role="tabpanel" aria-labelledby="ot-page">
+    <div class="opt-row" role="radiogroup" aria-label="Theme">
+      <span class="opt-l" aria-hidden="true">Theme</span>
       <div class="seg-group">
-        <label class="seg-opt"><input class="sr-only" type="radio" name="theme" value="auto" checked><span>System</span></label>
-        <label class="seg-opt"><input class="sr-only" type="radio" name="theme" value="light"><span>Paper</span></label>
-        <label class="seg-opt"><input class="sr-only" type="radio" name="theme" value="dark"><span>Candlelit</span></label>
+        <label class="seg-opt" title="Follow this device"><input class="sr-only" type="radio" name="theme" value="auto" checked><span>Auto</span></label>
+        <label class="seg-opt"><input class="sr-only" type="radio" name="theme" value="light"><span><svg class="ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.5v2.6M10 15.9v2.6M1.5 10h2.6M15.9 10h2.6M4 4l1.8 1.8M14.2 14.2L16 16M4 16l1.8-1.8M14.2 5.8L16 4"/></svg> Light</span></label>
+        <label class="seg-opt"><input class="sr-only" type="radio" name="theme" value="dark"><span><svg class="ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M15.5 12.5A6.5 6.5 0 0 1 7.5 4.5a6.5 6.5 0 1 0 8 8z"/></svg> Dark</span></label>
       </div>
-    </fieldset>
-    <fieldset class="opt-seg">
-      <legend>Type size</legend>
+    </div>
+    <div class="opt-row" role="radiogroup" aria-label="Text size">
+      <span class="opt-l" aria-hidden="true">Text size</span>
+      <div class="seg-group seg-a">
+        <label class="seg-opt"><input class="sr-only" type="radio" name="size" value="s"><span><span class="opt-a opt-a1" aria-hidden="true">A</span><span class="sr-only">Small</span></span></label>
+        <label class="seg-opt"><input class="sr-only" type="radio" name="size" value="m" checked><span><span class="opt-a opt-a2" aria-hidden="true">A</span><span class="sr-only">Medium</span></span></label>
+        <label class="seg-opt"><input class="sr-only" type="radio" name="size" value="l"><span><span class="opt-a opt-a3" aria-hidden="true">A</span><span class="sr-only">Large</span></span></label>
+        <label class="seg-opt"><input class="sr-only" type="radio" name="size" value="xl"><span><span class="opt-a opt-a4" aria-hidden="true">A</span><span class="sr-only">Largest</span></span></label>
+      </div>
+    </div>
+    <div class="opt-row" role="radiogroup" aria-label="Line spacing">
+      <span class="opt-l" aria-hidden="true">Line spacing</span>
+      <div class="seg-group seg-sp">
+        <label class="seg-opt" title="Close"><input class="sr-only" type="radio" name="spacing" value="compact"><span><svg viewBox="0 0 22 18" aria-hidden="true" focusable="false"><path d="M2 3h18M2 6h18M2 9h18M2 12h18M2 15h18"/></svg><span class="sr-only">Close</span></span></label>
+        <label class="seg-opt" title="Normal"><input class="sr-only" type="radio" name="spacing" value="book" checked><span><svg viewBox="0 0 22 18" aria-hidden="true" focusable="false"><path d="M2 3h18M2 7h18M2 11h18M2 15h18"/></svg><span class="sr-only">Normal</span></span></label>
+        <label class="seg-opt" title="Open"><input class="sr-only" type="radio" name="spacing" value="airy"><span><svg viewBox="0 0 22 18" aria-hidden="true" focusable="false"><path d="M2 3h18M2 9h18M2 15h18"/></svg><span class="sr-only">Open</span></span></label>
+      </div>
+    </div>
+    <div class="opt-row" role="radiogroup" aria-label="Translations">
+      <span class="opt-l" aria-hidden="true">Translations</span>
       <div class="seg-group">
-        <label class="seg-opt"><input class="sr-only" type="radio" name="size" value="s"><span>S</span></label>
-        <label class="seg-opt"><input class="sr-only" type="radio" name="size" value="m" checked><span>M</span></label>
-        <label class="seg-opt"><input class="sr-only" type="radio" name="size" value="l"><span>L</span></label>
-        <label class="seg-opt"><input class="sr-only" type="radio" name="size" value="xl"><span>XL</span></label>
+        <label class="seg-opt" title="In the margin"><input class="sr-only" type="radio" name="mode" value="gloss" checked><span>Beside</span></label>
+        <label class="seg-opt" title="Under the original"><input class="sr-only" type="radio" name="mode" value="interlinear"><span>Beneath</span></label>
+        <label class="seg-opt" title="In place of the original"><input class="sr-only" type="radio" name="mode" value="english"><span>Instead</span></label>
       </div>
-    </fieldset>
-    <fieldset class="opt-seg">
-      <legend>Line spacing</legend>
+    </div>
+</section>
+<section class="opt-panel" id="op-margins" role="tabpanel" aria-labelledby="ot-margins">
+    <p class="opt-bare-note">The text is showing as printed, so only Burton’s own notes appear. Turn that off under More to use these.</p>
+    <label class="opt-sw"><span class="opt-mb opt-mb-a" aria-hidden="true">a</span> <span class="opt-bt">Burton’s notes<small>what he printed in the margin</small></span> <input type="checkbox" role="switch" name="nBurton"></label>
+    <label class="opt-sw"><span class="opt-mb opt-mb-tr" aria-hidden="true">tr</span> <span class="opt-bt">Translations<small>of the Latin, Greek and the rest</small></span> <input type="checkbox" role="switch" name="nTrans"></label>
+    <label class="opt-sw"><span class="opt-mb opt-mb-g" aria-hidden="true">note</span> <span class="opt-bt">Gowland’s notes<small>who, what, and old words</small></span> <input type="checkbox" role="switch" name="nGowland"></label>    <label class="opt-sw"><span class="opt-mb opt-mb-c" aria-hidden="true">§</span> <span class="opt-bt">Citations written out<small>“Hor.” becomes Horace</small></span> <input type="checkbox" role="switch" name="nCites"></label>
+    <label class="opt-sw"><span class="opt-mb opt-mb-k" aria-hidden="true">§</span> <span class="opt-bt">Bible verses<small>from the King James</small></span> <input type="checkbox" role="switch" name="nKjv"></label>
+    <label class="opt-sw"><span class="opt-mb opt-mb-w" aria-hidden="true">word</span> <span class="opt-bt">More old words<small>those Gowland passes over, from Webster 1913 or a model</small></span> <input type="checkbox" role="switch" name="glosses"></label>
+    <label class="opt-sw"><span class="opt-mb opt-mb-r" aria-hidden="true">°</span> <span class="opt-bt">Lost sidenotes<small>Burton’s, left out of Gowland’s edition</small></span> <input type="checkbox" role="switch" name="nRestored"></label>
+</section>
+<section class="opt-panel" id="op-more" role="tabpanel" aria-labelledby="ot-more">
+    <div class="opt-row" role="radiogroup" aria-label="Preferred translation">
+      <span class="opt-l" aria-hidden="true">Translator</span>
       <div class="seg-group">
-        <label class="seg-opt"><input class="sr-only" type="radio" name="spacing" value="compact"><span>Compact</span></label>
-        <label class="seg-opt"><input class="sr-only" type="radio" name="spacing" value="book" checked><span>Book</span></label>
-        <label class="seg-opt"><input class="sr-only" type="radio" name="spacing" value="airy"><span>Airy</span></label>
+        <label class="seg-opt"><input class="sr-only" type="radio" name="order" value="default" checked><span>Gowland’s</span></label>
+<label class="seg-opt"><input class="sr-only" type="radio" name="order" value="human"><span>Dell &amp; J.-S.</span></label>        <label class="seg-opt"><input class="sr-only" type="radio" name="order" value="machine"><span>Machine</span></label>
       </div>
-    </fieldset>
-    <fieldset class="opt-sw">
-      <legend>Colour of the Latin</legend>
+    </div>
+    <label class="opt-ck"><input type="checkbox" name="cites"> <span class="opt-bt">Keep Burton’s abbreviated citations</span></label>
+    <label class="opt-ck"><input type="checkbox" name="gowland"> <span class="opt-bt">Gowland’s translations in the line, in brackets</span></label>
+    <label class="opt-ck"><input type="checkbox" name="pages"> <span class="opt-bt">Penguin page numbers</span></label>    <label class="opt-ck"><input type="checkbox" name="textonly"> <span class="opt-bt">As printed in 1651: Burton’s text and his own notes only</span></label>
+    <label class="opt-ck"><input type="checkbox" name="calm"> <span class="opt-bt">Fade the notes until pointed at</span></label>
+    <label class="opt-ck"><input type="checkbox" name="cleanProse"> <span class="opt-bt">Underline names only when pointed at</span></label>
+    <label class="opt-ck"><input type="checkbox" name="hairline"> <span class="opt-bt">Line at the top showing how far you’ve read</span></label>
+    <div class="opt-latin" role="radiogroup" aria-label="Colour of the Latin">
+      <span class="opt-l" aria-hidden="true">Colour of the Latin</span>
       <div class="sw-group">
         <label class="sw-opt"><input class="sr-only" type="radio" name="latin" value="oxblood" checked><span class="sw-dot" style="background:#7a2230" aria-hidden="true"></span><span>Oxblood</span></label>
         <label class="sw-opt"><input class="sr-only" type="radio" name="latin" value="green"><span class="sw-dot" style="background:#23584a" aria-hidden="true"></span><span>Sage</span></label>
@@ -80,92 +117,9 @@
         <label class="sw-opt"><input class="sr-only" type="radio" name="latin" value="custom"><span>My own</span></label>
       </div>
       <span class="la-custom"><label>day <input type="color" name="laLight" value="#7a2230"></label> <label>night <input type="color" name="laDark" value="#e0c27a"></label></span>
-    </fieldset>
-  </div>
-
-  <div class="opt-col">
-    <p class="opt-col-h">Languages &amp; Citations</p>
-    <fieldset class="opt-seg opt-seg-wrap">
-      <legend>Latin and other languages</legend>
-      <div class="seg-group">
-        <label class="seg-opt"><input class="sr-only" type="radio" name="mode" value="gloss" checked><span>In margin</span></label>
-        <label class="seg-opt"><input class="sr-only" type="radio" name="mode" value="interlinear"><span>Beneath</span></label>
-        <label class="seg-opt"><input class="sr-only" type="radio" name="mode" value="english"><span>In place</span></label>
-      </div>
-    </fieldset>
-    <fieldset class="opt-seg opt-seg-wrap">
-      <legend>Preferred translation</legend>
-      <div class="seg-group">
-        <label class="seg-opt"><input class="sr-only" type="radio" name="order" value="default" checked><span>Gowland’s</span></label>
-<label class="seg-opt"><input class="sr-only" type="radio" name="order" value="human"><span>Dell &amp; J.-S.</span></label>        <label class="seg-opt"><input class="sr-only" type="radio" name="order" value="machine"><span>Machine</span></label>
-      </div>
-    </fieldset>
-    <fieldset class="opt-checks">
-      <legend>Citations &amp; 2021 edition</legend>
-      <label class="opt-badge"><input type="checkbox" name="cites"> <span class="opt-bt">Keep Burton’s abbreviated citations</span></label>
-      <label class="opt-badge"><input type="checkbox" name="gowland"> <span class="opt-bt">Gowland’s bracketed translations in line</span></label>
-      <label class="opt-badge"><input type="checkbox" name="pages"> <span class="opt-bt">Penguin page numbers</span></label>
-    </fieldset>
-  </div>
-
-  <div class="opt-col">
-    <p class="opt-col-h">Margins &amp; Reading Comfort</p>
-    <fieldset class="opt-notes opt-checks">
-      <legend>Shown in the margins</legend>
-      <label class="opt-badge"><input type="checkbox" name="nBurton"> <span class="opt-mb opt-mb-a" aria-hidden="true">a</span> <span class="opt-bt">Burton’s notes</span></label>
-<label class="opt-badge"><input type="checkbox" name="nGowland"> <span class="opt-mb opt-mb-g" aria-hidden="true">note</span> <span class="opt-bt">Gowland’s notes</span></label>      <label class="opt-badge"><input type="checkbox" name="nTrans"> <span class="opt-mb opt-mb-tr" aria-hidden="true">tr</span> <span class="opt-bt">Translations</span></label>
-      <label class="opt-badge"><input type="checkbox" name="nCites"> <span class="opt-mb opt-mb-c" aria-hidden="true">§</span> <span class="opt-bt">In-line citations written out</span></label>
-      <label class="opt-badge"><input type="checkbox" name="nKjv"> <span class="opt-mb opt-mb-k" aria-hidden="true">§</span> <span class="opt-bt">Bible verses (KJV)</span></label>
-      <label class="opt-badge"><input type="checkbox" name="glosses"> <span class="opt-mb opt-mb-w" aria-hidden="true">word</span> <span class="opt-bt">Obsolete words glossed</span></label>
-      <label class="opt-badge"><input type="checkbox" name="nRestored"> <span class="opt-mb opt-mb-r" aria-hidden="true">°</span> <span class="opt-bt">Restored notes (DM)</span></label>
-    </fieldset>
-    <fieldset class="opt-calm opt-checks">
-      <legend>Reading comfort</legend>
-      <label class="opt-badge"><input type="checkbox" name="calm"> <span class="opt-bt"><b>Dim side notes:</b> fade extra margin notes until pointed at</span></label>
-      <label class="opt-badge"><input type="checkbox" name="cleanProse"> <span class="opt-bt"><b>Quiet links:</b> show name underlines only when pointing</span></label>
-      <label class="opt-badge"><input type="checkbox" name="hairline"> <span class="opt-bt"><b>Progress bar:</b> thin line at the top showing how far you’ve read</span></label>
-      <label class="opt-badge opt-bare"><input type="checkbox" name="textonly"> <span class="opt-bt"><b>As printed (1651):</b> Burton’s text &amp; own notes only</span></label>
-    </fieldset>
-  </div>
-</div>
-
-<details class="opt-key">
-  <summary>Key to the colours and signs</summary>
-  <div class="ok-cols">
-  <div class="ok-g"><p class="ok-t">Languages</p>
-  <ul class="ok-l">
-    <li><span class="ok-sw" style="background:var(--la)"></span><i style="color:var(--la)">Latin</i></li>
-    <li><span class="ok-sw" style="background:var(--grc)"></span><span style="color:var(--grc)">Greek</span></li>
-    <li><span class="ok-sw" style="background:var(--enm)"></span><span style="color:var(--enm);font-variant-caps:small-caps">Middle English</span></li>
-    <li><span class="ok-sw" style="background:var(--modern)"></span><i style="color:var(--modern)">Italian, French …</i></li>
-  </ul></div>
-  <div class="ok-g"><p class="ok-t">Burton’s notes &amp; header</p>
-  <ul class="ok-l">
-    <li><span class="ok-rule"><span class="ok-box">a</span> his words</span>, beside the red rule</li>
-    <li><span class="ok-k">Author trans.</span> his own English for his Latin</li>
-    <li><span class="ok-mark">°</span> a note Gowland left out, restored</li>
-    <li><span class="ok-pill">{ 1.1.1.1</span> at top left: where you stand in Burton’s outline</li>
-  </ul></div>
-  <div class="ok-g"><p class="ok-t">Added by this edition</p>
-  <ul class="ok-l">
-    <li><span class="ok-dot" style="border-left-color:var(--la)"><span style="color:var(--la)">translation</span></span> in its language’s colour, on a dotted line</li>
-    <li><span style="color:var(--k-cite)">§</span> <span style="color:var(--k-bible)">§</span> a reference or Bible verse, written out</li>
-    <li><span class="ok-ul">Name</span> point for who; click on a page for <b>Side Peek</b></li>
-    <li><span class="fk-term">term</span> click dotted terms inside notes for humoral/apothecary definitions</li>
-    <li><span class="ok-k">¶</span> at a paragraph’s edge: copy a citation link</li>
-    <li><i style="color:var(--k-gloss)">word</i> obsolete-word glosses; <i style="color:var(--k-expl)">note</i> <i style="color:var(--k-cite)">source</i> Gowland’s notes</li>
-  </ul></div>
-  <div class="ok-g"><p class="ok-t">Who made it</p>
-  <ul class="ok-l">
-<li><span class="mn-src"><span class="src-m">g</span></span> Gowland (2021)</li>    <li><span class="mn-src"><span class="src-m">dj</span></span> Dell &amp; Jordan-Smith (1927)</li>
-    <li><span class="mn-src"><span class="src-m">w</span></span> Webster’s dictionary (1913)</li>
-    <li><span class="mn-src"><span class="src-m">kjv</span></span> the King James Bible</li>
-    <li><span class="mn-src"><span class="src-m">dm</span></span> Democritus Minor’s edition (19th century)</li>
-<li><span class="prov" role="img" aria-label="Model provenance sign"></span> a model: point at it to see which</li>  </ul></div>
-  </div>
-</details>
-<div class="opt-sample" role="group" aria-label="A few lines of Burton, as these options show them"><p class="os-h">Example passage <span class="os-where">Burton, 3.2.3.1</span></p><div class="os-body"><p class="os-text">… but fear and sorrow may justly challenge the chief place. Though <i class="os-ul">Hercules de Saxonia</i><span class="os-abbr"><i> cap. 3 tract. de melanch.</i></span><span class="os-ic" aria-hidden="true">§</span> will exclude fear from Love-Melancholy, yet I am otherwise persuaded.<sup class="os-ref" aria-hidden="true">e</sup> <i class="os-la" lang="la">Res est solliciti plena timoris amor</i><span class="os-il">Love is a thing full of anxious fear</span><span class="os-en">Love is a thing full of anxious fear</span>. ’Tis full of fear, anxiety, doubt, care, peevishness, suspicion, it turns a man into a woman, which made <span class="os-ul">Hesiod</span> <span class="os-glw">belike</span>, put fear and paleness Venus’ daughters …</p><div class="os-m"><p class="os-card os-sn"><span class="os-n">e</span> <span class="os-abbr-n"><i>Ovid</i>.</span><span class="os-exp-n os-ul">Ovid</span></p><p class="os-card os-tr"><span class="os-tx">Love is a thing full of anxious fear.</span> <span class="prov" role="img" tabindex="0" aria-label="Machine translation (claude-opus-5-5, prompt tr-v2, 2026-10-27)" title="Machine translation (claude-opus-5-5, prompt tr-v2, 2026-10-27)"></span></p><p class="os-card os-icc"><span class="os-k-c" aria-hidden="true">§</span> Ercole Sassonia (Hercules de Saxonia), chapter 3</p><p class="os-card os-gl"><i class="os-lem-gl">belike</i> — It is likely or probably; perhaps <span class="mn-src"><span class="src-m src-w" role="img" title="Webster’s Revised Unabridged Dictionary (1913)" aria-label="Webster 1913">w</span></span> <span class="prov" role="img" tabindex="0" aria-label="Sense chosen from Webster 1913 by machine: Webster 1913; sense chosen by claude-opus-5-5" title="Sense chosen from Webster 1913 by machine: Webster 1913; sense chosen by claude-opus-5-5"></span></p></div></div></div>  <p class="settings-more"><button type="button" class="reset">Reset</button> · <a href="../../settings/">All reading options</a> · <a href="../../glossary/">Glossary</a> <span class="saved" role="status" aria-live="polite"></span></p>
-</div>
+    </div>
+<p class="opt-tokey"><a href="../../settings/#key">Key to the colours and signs</a></p></section>
+<p class="settings-more"><button type="button" class="reset">Reset</button> <a href="../../settings/">All options on one page</a> <span class="saved" role="status" aria-live="polite"></span></p></div>
 <main id="main" tabindex="-1">
 <article class="prose author">
   <h1>Johann Schenck von Grafenberg (Schenkius)</h1>
