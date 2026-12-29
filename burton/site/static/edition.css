@@ -1101,7 +1101,7 @@ a.nm-x { cursor: help; } /* an identified name with no index page: the window is
 /* the KJV text of a Bible citation: in the card, or one line after Burton's note; folded after three lines */
 .kjv { display: block; margin-top: 0.15em; }
 .kjv-t { font-style: italic; }
-.kjv.fold:not(.open) .kjv-t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.kjv.fold:not(.open, .whole) .kjv-t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 .kjv-n { font-size: 0.7em; font-style: normal; color: var(--muted); padding-right: 0.15em; }
 .kjv-l { font-size: 0.85em; color: var(--muted); font-variant-caps: all-small-caps; letter-spacing: 0.04em; }
 .kjv-more { background: none; border: none; padding: 0; color: var(--k-bible); text-decoration: underline;
@@ -1219,10 +1219,11 @@ header.site .toc-panel > nav { left: 0; right: auto; }
 /* where notes would drift too far below their words, the long ones are shortened to four lines; "more" opens one */
 .fold-more { display: none; }
 @media (min-width: 1100px) {
-  .unit.sn-laid .mn-fold { max-height: 5.4em; overflow: hidden; }
+  /* --fold-h: the whole lines there is room for above the next note (edition.js) */
+  .unit.sn-laid .mn-fold { max-height: var(--fold-h, 5.4em); overflow: hidden; }
   .unit.sn-laid .mn-fold:not(:has(.mn-more)) { cursor: pointer; } /* a click opens it whole (owner, 2026-11-21) */
-  .unit.sn-laid .mn-fold2 { max-height: 2.7em; }
-  .unit.sn-laid .mn-fold3 { max-height: 1.35em; }
+  .unit.sn-laid .mn-fold2 { max-height: var(--fold-h, 2.7em); }
+  .unit.sn-laid .mn-fold3 { max-height: var(--fold-h, 1.35em); }
   .unit.sn-laid .mn-fold > .fold-more { display: block; position: absolute; right: 0; bottom: 0; padding: 0 0 0 1.6em;
     border: none; font: inherit; font-size: 0.9em; line-height: 1.35; color: var(--accent); cursor: pointer;
     background: linear-gradient(to right, transparent, var(--paper) 1.4em); }
@@ -1315,10 +1316,11 @@ blockquote.ded-tablet { margin: 0; padding: 2.2rem 1.6rem 2rem; border: 3px doub
 .ded-l { display: block; }
 .ded-tr .ftr-src { display: block; margin-top: 0.6rem; }
 @media (max-width: 760px) { .ded-wrap { grid-template-columns: 1fr; gap: 1.5rem; } }
-.ftr-note.ftr-long:not(.open) { max-height: 5.2em; overflow: hidden; position: relative; }
+.ftr-note.ftr-long:not(.open, .fits) { max-height: 5.2em; overflow: hidden; position: relative; }
 .ftr-more { display: none; }
 .ftr-long .ftr-more { display: block; position: absolute; right: 0; bottom: 0; padding: 0 0 0 1.6em; border: none;
   font: inherit; color: var(--accent); cursor: pointer; background: linear-gradient(to right, transparent, var(--paper) 1.4em); }
+.ftr-long.fits .ftr-more { display: none; }
 .ftr-long.open .ftr-more { position: static; padding: 0; background: none; display: inline; }
 
 /* ------------------------------------------------------------ the colour of the Latin, a reading option (round 5, F2) */
@@ -1348,6 +1350,16 @@ blockquote.ded-tablet { margin: 0; padding: 2.2rem 1.6rem 2rem; border: 3px doub
 /* the front matter centred, with its own contents at the head of each page */
 .page-front main { max-width: none; }
 .page-front .unit { margin-left: auto !important; margin-right: auto !important; }
+/* with notes in one margin, the page keeps its centre only while they stay clear of the ❧ at the window's edge; then it
+   moves left, and at last narrows (owner, 2026-12-28: notes under the next-page sign could not be clicked) */
+@media (min-width: 1100px) {
+  .page-front:not(.two-side) .unit.sn-laid:has(.sidenote, .mn) {
+    --fw: 34rem; --clear: 1.2rem; --side: calc(var(--margin-col) + var(--gap));
+    width: min(var(--fw), 100% - var(--side) - 2 * var(--clear)); max-width: none;
+    margin-left: max(var(--clear), min((100% - min(var(--fw), 100% - var(--side) - 2 * var(--clear))) / 2,
+      100% - min(var(--fw), 100% - var(--side) - 2 * var(--clear)) - var(--side) - var(--clear))) !important; }
+  .page-front:not(.two-side) .unit.sn-laid:has(.fp-wide):has(.sidenote, .mn) { --fw: 60rem; }
+}
 /* the front matter's contents (round 8, F1; owner, 2026-11-19: A, with B and D to be seen on the real page).
    A (default): a small ruled tablet, one piece a line, a hedera before the one you are on */
 .front-nav { --cur-front: #8a2f1d; margin: 0.4rem auto 1.2rem; text-align: center; }

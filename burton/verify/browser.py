@@ -315,10 +315,14 @@ LAYOUT_JS = """() => {
       if (Math.abs(r.left - q.left) < 2 && r.top < q.bottom - 0.5 && q.top < r.bottom - 0.5) overlaps++;
     }
   }
+  // no note may run under the next/previous signs at the window's edges, or off the window (2026-12-28)
+  const zones = [...document.querySelectorAll('.side-zone')].map(z => z.getBoundingClientRect()).filter(z => z.width);
+  const underZone = rects.filter(r => r.width > 0 && r.height > 0 && (r.right > innerWidth ||
+    zones.some(z => r.right > z.left + 1 && r.left < z.right - 1))).length;
   const more = [...document.querySelectorAll('.sn-more')];
   return {notes: notes.length, laid: laid.length, stacked: notes.length - laid.length, stacks: more.length,
           folded: document.querySelectorAll('.mn-fold').length,
-          overlaps, maxDrift: Math.round(maxDrift * 10) / 10, inText: outside, aboveTop,
+          overlaps, maxDrift: Math.round(maxDrift * 10) / 10, inText: outside, aboveTop, underZone,
           left: rects.filter(r => r.width > 0 && r.height > 0 && r.right <= box.left + 0.5).length};
 }"""
 
@@ -347,7 +351,8 @@ MARKER_LINE_JS = """() => {
 def layout_check(profile: str = "private") -> Result:
     r = Result("L1", "sidenote layout: none held back, no overlaps, drift within the bound, markers on their word’s line")
     site = paths.SITE / profile
-    units = [u.rstrip("/") for u in built(site, ["3.2.4.1/", "1.1.3.2/", "1.2.4.6/", "1.1.1.2/", "djr/"])]
+    units = [u.rstrip("/") for u in built(site, ["3.2.4.1/", "1.1.3.2/", "1.2.4.6/", "1.1.1.2/", "djr/", "ad-librum/",
+                                                "lectori/", "argument/"])]
     tot = {"pages": 0, "notes": 0, "stacked": 0, "overlaps": 0, "max_drift_rem": 0.0, "marker_breaks": 0}
     with serve(site) as (_, base), browser() as b:
         # one margin (1100, 1280) and two (1600, 1920; owner, 2026-11-03, R3)
@@ -382,6 +387,8 @@ def layout_check(profile: str = "private") -> Result:
                     r.fail(f"{u} at {width}px: {m['inText']} notes overlap the text column")
                 if m["aboveTop"]:
                     r.fail(f"{u} at {width}px ({mode}): {m['aboveTop']} notes float above the top of the unit")
+                if m["underZone"]:
+                    r.fail(f"{u} at {width}px ({mode}): {m['underZone']} notes under the page signs or off the window")
                 if width >= 1600 and not m["left"] and m["notes"] > 10:
                     r.fail(f"{u} at {width}px: no item in the left margin")
                 if u == "3.2.4.1" and width == 1280:
@@ -394,6 +401,8 @@ def layout_check(profile: str = "private") -> Result:
                 # the restored notes switched on (off by default since 2026-11-20), so their markers are tested too
                 ctx, pg = new_page(b, width=width, settings={"mode": mode, "nRestored": True, "v": 2})
                 for u in units:
+                    if u in ("ad-librum", "lectori"):
+                        continue  # these markers stand on their own before the facing verse, so no word follows on their line
                     pg.goto(base + f"{u}/", wait_until="load")
                     pg.evaluate("document.fonts.ready")
                     bad = pg.evaluate(MARKER_LINE_JS)

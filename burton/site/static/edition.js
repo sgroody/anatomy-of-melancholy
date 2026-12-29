@@ -346,7 +346,7 @@ function checkFolds(scope) {
   for (const k of scope.querySelectorAll(".kjv.fold:not(.open)")) {
     const t = k.querySelector(".kjv-t");
     const btn = k.querySelector(".kjv-more");
-    if (btn) checks.push([btn, !(t && t.scrollHeight > t.clientHeight + 1)]);
+    if (btn) checks.push([btn, k.classList.contains("whole") || !(t && t.scrollHeight > t.clientHeight + 1)]);
   }
   for (const [btn, hide] of checks) {
     if (btn.hidden !== hide) btn.hidden = hide;
@@ -425,14 +425,41 @@ function anchorTop(m, artTop) {
   return Math.max(0, ref.getBoundingClientRect().top - artTop);
 }
 
+// What the layout opened because the margin had room (roomFor), undone before the page is measured again
+function clearRoom(notes) {
+  for (const n of notes) {
+    n.style.removeProperty("--fold-h");
+    for (const k of n.querySelectorAll(".kjv.whole")) k.classList.remove("whole");
+  }
+}
+
+// The notes between facing columns (stage 9) likewise: a long one is whole where nothing stands in the way below it
+function fitFacing() {
+  const longs = [...article.querySelectorAll(".ftr-long")];
+  if (!longs.length) return;
+  longs.forEach((n) => n.classList.remove("fits"));
+  for (const n of longs) {
+    const col = n.closest(".ftr-n"), grid = n.closest(".fp-facing");
+    const c = col?.getBoundingClientRect();
+    if (!c?.height || !grid || n.classList.contains("open")) continue;
+    const below = [...grid.querySelectorAll(".ftr-n, [data-r]")].filter((e) => !col.contains(e))
+      .map((e) => e.getBoundingClientRect())
+      .filter((r) => r.height && r.top >= c.bottom - 1 && r.left < c.right - 1 && r.right > c.left + 1).map((r) => r.top);
+    const room = Math.min(grid.getBoundingClientRect().bottom, ...below) - c.bottom;
+    n.classList.toggle("fits", n.scrollHeight - n.clientHeight <= room);
+  }
+}
+
 function layoutNotes() {
   if (!article) return;
+  fitFacing();
   article.querySelectorAll(".sn-more").forEach((b) => b.remove());
   const notes = markerPairs.map(([, n]) => n);
   body.classList.toggle("mn-on", isWide());
   if (!isWide()) {
     article.classList.remove("sn-laid");
     article.style.minHeight = "";
+    clearRoom(notes);
     notes.forEach((n) => { n.classList.remove("sn-stacked", "mn-fold"); n.style.top = ""; asPopover(n, true); });
     scheduleSpanWarmup(() => updateNarrowCues());
     if (pendingAnchor) {
@@ -460,6 +487,7 @@ function layoutNotes() {
     asPopover(note, false);
     note.style.top = "";
   }
+  clearRoom(notes);
   checkFolds(article);
   const rem = parseFloat(getComputedStyle(article).fontSize);
   const LIMIT = 14 * rem; // a note further than this below its marker makes the notes around it shorten
@@ -480,6 +508,20 @@ function layoutNotes() {
   const SWITCH = 3 * rem;
   const anchors = pairs.map(([m]) => tops.get(m));
   const full = pairs.map(([, n]) => n.getBoundingClientRect().height);
+  // what each folded Bible verse still hides
+  const verses = pairs.map(([, n]) => [...n.querySelectorAll(".kjv.fold:not(.open)")].map((k) => {
+    const t = k.querySelector(".kjv-t");
+    return [k, t ? t.scrollHeight - t.clientHeight : 0];
+  }).filter(([, hidden]) => hidden > 1));
+  // and what each such note would gain with its verses whole: often nothing, as "more" goes and gives up its own line
+  const openVerses = (on) => verses.forEach((vs) => vs.forEach(([k]) => {
+    k.classList.toggle("whole", on);
+    const more = k.querySelector(".kjv-more");
+    if (more) more.hidden = on;
+  }));
+  openVerses(true);
+  const gain = pairs.map(([, n], i) => (verses[i].length ? Math.max(0, n.getBoundingClientRect().height - full[i]) : 0));
+  openVerses(false);
   // Nothing is held back (owner, 2026-11-04): where notes would drift too far below their words, the long ones in that
   // stretch are shortened to FOLD_LINES lines, with "more" to read them whole (which pushes the rest down).
   // A second, shorter fold (FOLD_SHORT lines) is used only where the first is not enough (one margin, many notes).
@@ -508,10 +550,12 @@ function layoutNotes() {
     let changed = false;
     p.ys.forEach((y, i) => {
       if (y - anchors[i] <= LIMIT) return;
-      let j = i; // back to where the run of pushed notes began
-      while (j > 0 && p.ys[j] > anchors[j] + 1) j--;
+      const run = [i]; // back to where the run of pushed notes began, on this side only: the other margin is not full
+      let j = i;
+      for (let k = i - 1; k >= 0 && p.ys[j] > anchors[j] + 1; k--) if (p.sides[k] === p.sides[i]) run.unshift(j = k);
+      if (anchors[i] - anchors[j] < 1.5 * rem) return; // all on one line of the text: they can only stand in a list
       const level = Math.min(3, 1 + Math.floor(round / 2)); // two rounds of each fold, shortest last
-      for (let k = j; k <= i; k++) {
+      for (const k of run) {
         if (round < 4 && pairs[k][1].classList.contains("sidenote")) continue; // V6: fold editorial notes before Burton's
         if (fold[k] < level && !opened.has(pairs[k][1]) && full[k] > foldHs[level] * 1.3) {
           fold[k] = level; h[k] = foldHs[level]; changed = true;
@@ -521,7 +565,39 @@ function layoutNotes() {
     if (!changed && round >= 4) break;
     if (changed) p = place(h, fold);
   }
+  // A note is shortened only where, whole, it would push the next one down (owner, 2026-12-28): each takes the free
+  // space under it, up to the next note on its side. Whole if it fits, else as many lines as fit; a Bible verse opens
+  // if there is room for all of it. No other note moves.
+  const line = 1.35 * noteSize, next = { l: Infinity, r: Infinity };
+  const whole = [];
+  for (let i = pairs.length - 1; i >= 0; i--) {
+    if (!full[i]) continue; // nothing shown: no room taken
+    let room = next[p.sides[i]] - GAP - (p.ys[i] + h[i]);
+    if (fold[i]) {
+      const hidden = full[i] - h[i];
+      const lines = Math.floor(room / line);
+      if (hidden <= room) { fold[i] = 0; h[i] = full[i]; room -= hidden; }
+      else if (lines > 0) { h[i] += lines * line; room = 0; }
+    }
+    if (!fold[i] && verses[i].length && gain[i] <= room) {
+      for (const [k] of verses[i]) whole.push(k);
+      h[i] += gain[i]; room -= gain[i];
+    } else if (!fold[i]) {
+      for (const [k, hidden] of verses[i]) {
+        if (hidden > room) continue;
+        whole.push(k); h[i] += hidden; room -= hidden;
+      }
+    }
+    p.floors[p.sides[i]] = Math.max(p.floors[p.sides[i]], p.ys[i] + h[i]);
+    next[p.sides[i]] = p.ys[i];
+  }
+  for (const k of whole) {
+    k.classList.add("whole");
+    const more = k.querySelector(".kjv-more");
+    if (more) more.hidden = true;
+  }
   pairs.forEach(([, note], i) => {
+    if (fold[i]) note.style.setProperty("--fold-h", `${h[i]}px`);
     note.classList.toggle("mn-l", p.sides[i] === "l");
     note.classList.toggle("mn-fold", fold[i] > 0);
     note.classList.toggle("mn-fold2", fold[i] === 2);
@@ -581,6 +657,47 @@ if (article) {
 const SKIP = ".sidenote, .mn, .ft, .ftr, .nref, .mref, .gowland-tr, .gowland-verse, .cx-b, .sr-only, .st-mark, .prov";
 const STOP = /[,;:.!?)]/;
 const spans = new Map(); // margin item -> Range over its words
+
+// One of Gowland's notes whose place in the text is known but not its extent (data-len 0): the words it quotes at its
+// head, looked for in the block it stands in and the blocks beside it, nearest first.
+function lemmaRange(marker, block) {
+  const tidy = (s) => s.replace(/\u00ad/g, "").replace(/[’‘]/g, "'").replace(/\s+/g, " ").toLowerCase();
+  const lemma = tidy(noteOf(marker)?.querySelector(".mn-lem")?.textContent || "").trim();
+  if (!lemma) return null;
+  const parts = lemma.split("…").map((s) => s.trim().replace(/[,;:.]+$/, "")).filter(Boolean);
+  if (!parts.length) return null;
+  for (const b of [block, block.previousElementSibling, block.nextElementSibling]) {
+    if (!b) continue;
+    const walker = document.createTreeWalker(b, NodeFilter.SHOW_TEXT,
+      { acceptNode: (n) => n.parentElement.closest(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    let text = "";
+    const at = []; // each character of `text` -> its node and offset
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      for (let i = 0; i < n.length; i++) {
+        const c = tidy(n.data[i]);
+        if (!c || (c === " " && text.endsWith(" "))) continue;
+        text += c;
+        at.push([n, i]);
+      }
+    }
+    let here = at.findIndex(([n]) => marker.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING);
+    if (here < 0) here = at.length;
+    let best = null;
+    for (let s = text.indexOf(parts[0]); s >= 0; s = text.indexOf(parts[0], s + 1)) {
+      let e = s + parts[0].length;
+      for (const q of parts.slice(1)) { const j = e < 0 ? -1 : text.indexOf(q, e); e = j < 0 ? -1 : j + q.length; }
+      if (e < 0 || /[a-z]/.test(text[s - 1] || "") || /[a-z]/.test(text[e] || "")) continue; // whole words only
+      const far = Math.abs(s - here);
+      if (!best || far < best[2]) best = [s, e, far];
+    }
+    if (!best) continue;
+    const r = document.createRange();
+    r.setStart(...at[best[0]]);
+    r.setEnd(at[best[1] - 1][0], at[best[1] - 1][1] + 1);
+    return r;
+  }
+  return null;
+}
 
 function textAfter(start, block, accept) {
   // walk the visible text after `start` inside `block`; accept(text node, offset) returns an end offset or -1
@@ -644,7 +761,7 @@ function spanOf(marker) {
   }
   if (marker.classList.contains("mref")) {
     let left = Number(marker.dataset.len || 0);
-    if (!left) return null;
+    if (!left) return lemmaRange(marker, block);
     return textAfter(marker, block, (n) => { if (n.length >= left) return left; left -= n.length; return -1; });
   }
   let lead = true; // skip the space after the marker, then stop before the next punctuation
@@ -748,8 +865,17 @@ function light(items) {
   hot = items;
   hot.forEach((x) => x.classList.add("hot"));
   if (!canHighlight) return;
-  const ranges = [...hot, pinned].filter(Boolean).map((i) => getSpan(i)).filter(Boolean);
+  const ranges = [...hot, pinned].filter(Boolean).flatMap((i) => [getSpan(i), ...englishOf(i)]).filter(Boolean);
   CSS.highlights.set("note-words", new Highlight(...ranges));
+}
+// Where Burton Englishes a passage himself, its card is on his English as well as on the Latin (owner, 2026-12-28)
+function englishOf(item) {
+  if (!item.classList.contains("mn-own")) return [];
+  return (burtonByFid.get(item.id.replace(/^mt-/, "")) || []).filter((s) => !s.closest(".sidenote, .mn")).map((s) => {
+    const r = document.createRange();
+    r.selectNodeContents(s);
+    return r;
+  });
 }
 function pin(item) {
   pinned?.classList.remove("pinned");
@@ -783,6 +909,11 @@ if (article) {
     const found = [];
     for (const [item, r] of spans) {
       try { if (r.isPointInRange(node, off)) found.push([r.toString().length, item]); } catch { /* another tree */ }
+    }
+    // on Burton's own English of a passage, the passage's card too
+    for (let s = ev.target.closest?.(".burton-tr[data-for]"); s; s = s.parentElement.closest(".burton-tr[data-for]")) {
+      const card = document.getElementById(`mt-${s.dataset.for}`);
+      if (card && !found.some(([, item]) => item === card)) found.push([s.textContent.length, card]);
     }
     return found.sort((a, b) => a[0] - b[0]).map(([, item]) => item); // the narrowest first
   };
