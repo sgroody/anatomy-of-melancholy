@@ -1,0 +1,39 @@
+{# The key to the signs and the example passage, on the reading-options page (owner, 2026-12-29) #}
+<section class="opt-key" aria-labelledby="key">
+  <h2 id="key">Key to the colours and signs</h2>
+  <div class="ok-cols">
+  <div class="ok-g"><p class="ok-t">Languages</p>
+  <ul class="ok-l">
+    <li><span class="ok-sw" style="background:var(--la)"></span><i style="color:var(--la)">Latin</i></li>
+    <li><span class="ok-sw" style="background:var(--grc)"></span><span style="color:var(--grc)">Greek</span></li>
+    <li><span class="ok-sw" style="background:var(--enm)"></span><span style="color:var(--enm);font-variant-caps:small-caps">Middle English</span></li>
+    <li><span class="ok-sw" style="background:var(--modern)"></span><i style="color:var(--modern)">Italian, French …</i></li>
+  </ul></div>
+  <div class="ok-g"><p class="ok-t">Burton’s notes &amp; header</p>
+  <ul class="ok-l">
+    <li><span class="ok-rule"><span class="ok-box">a</span> his words</span>, beside the red rule</li>
+    <li><span class="ok-k">Author trans.</span> his own English for his Latin</li>
+    <li><span class="ok-mark">°</span> a note Gowland left out, restored</li>
+    <li><span class="ok-pill">{ 1.1.1.1</span> at top left: where you stand in Burton’s outline</li>
+  </ul></div>
+  <div class="ok-g"><p class="ok-t">Added by this edition</p>
+  <ul class="ok-l">
+    <li><span class="ok-dot" style="border-left-color:var(--la)"><span style="color:var(--la)">translation</span></span> in its language’s colour, on a dotted line</li>
+    <li><span style="color:var(--k-cite)">§</span> <span style="color:var(--k-bible)">§</span> a reference or Bible verse, written out</li>
+    <li><span class="ok-ul">Name</span> point for who; click on a page for <b>Side Peek</b></li>
+    <li><span class="fk-term">term</span> click dotted terms inside notes for humoral/apothecary definitions</li>
+    <li><span class="ok-k">¶</span> at a paragraph’s edge: copy a citation link</li>
+    <li><i style="color:var(--k-gloss)">word</i> obsolete-word glosses{% if profile == "private" %}; <i style="color:var(--k-expl)">note</i> <i style="color:var(--k-cite)">source</i> Gowland’s notes{% endif %}</li>
+  </ul></div>
+  <div class="ok-g"><p class="ok-t">Who made it</p>
+  <ul class="ok-l">
+    {% if profile == "private" %}<li><span class="mn-src"><span class="src-m">g</span></span> Gowland (2021)</li>{% endif %}
+    <li><span class="mn-src"><span class="src-m">dj</span></span> Dell &amp; Jordan-Smith (1927)</li>
+    <li><span class="mn-src"><span class="src-m">w</span></span> Webster’s dictionary (1913)</li>
+    <li><span class="mn-src"><span class="src-m">kjv</span></span> the King James Bible</li>
+    <li><span class="mn-src"><span class="src-m">dm</span></span> Democritus Minor’s edition (19th century)</li>
+    <li><span class="prov" role="img" aria-label="Model provenance sign"></span> a model: point at it to see which</li>
+  </ul></div>
+  </div>
+</section>
+{{ opt_sample }}

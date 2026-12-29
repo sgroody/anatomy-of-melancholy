@@ -1,11 +1,9 @@
 {% extends "base.html" %}
 {% block main %}
-{# The front page (owner, 2026-11-03: T13 A, R4 B; 2026-11-20: "in one page", without the running head or the foot;
-   2026-11-20/21: a box for the reader who has never seen the book, with the signs in it; the informational pages at
-   the foot; the rules of the synopses and contents as long as the way in):
-   the engraved title page held large beside the way in; under the way in, the stanza of the panel last pointed at
-   (old Democritus under his tree to begin with), in a space as tall as the longest, so nothing below it moves; then
-   the synopses and the contents, folded; beside them, what the book is and what this reader gives, a key, the signs. #}
+{# The front page (owner, 2026-12-29: one clear way in; it replaces the front page of November 2026). The engraved title
+   page beside the title, two sentences about the book and the site (the owner's copy), the way in, the stanza of the
+   panel last pointed at, and one line of links. The synopses, the celebrated passages and the whole contents have a
+   page of their own (contents/); the quotations are on About; the key to the signs is in the reading options. #}
 <div class="home-page front">
   {% set src, alt, w, h = frontispiece %}
   <figure class="frontispiece front-eng">
@@ -15,80 +13,24 @@
     <h1 class="front-title"><span class="ft-1">The Anatomy of</span> <span class="ft-2">Melancholy,</span></h1>
     <p class="front-what">What it is. With all the Kinds, Causes, Symptoms, Prognostics, and several Cures of it.</p>
     <p class="front-by">By Democritus Junior.</p>
-    {# a grid: the way in and the stanza top left; the word to a new reader beside them, spanning down (its height
-       taken by the last, flexible row, so it never pushes the synopses down); the synopses and contents under the
-       stanza. Once a brace inside a Partition opens, the box shortens to the top row and the synopses take the width
-       to the right of the engraving (owner, 2026-11-21) #}
-    <div class="front-row">
-      <div class="front-left">
-        {% if dedication %}
-        <div class="front-door">
-          <p class="front-enter"><a class="enter enter-first" href="{{ dedication.href }}">Enter, gentle Reader <span aria-hidden="true">☞</span></a><a class="enter enter-cont" href="{{ dedication.href }}" hidden>Continue <span aria-hidden="true">☞</span></a></p>
-        </div>
-        {% endif %}
-        {# the panels' stanzas from the Argument (owner, 2026-11-21: under the way in, above the synopses; the last
-           pointed at stays; Democritus Abderites first) #}
-        {% if stanzas %}<div class="front-stanza" aria-live="polite"{% if argument %} aria-label="From {{ argument.title }}"{% endif %}>{{ stanzas }}</div>{% endif %}
-      </div>
-      {# the word to a new reader (owner, 2026-11-20: "The visitor should come away knowing what the Anatomy is, why
-         this reader is a useful artifact, and how to read it"; 2026-11-21: the owner's copy, a key that opens) #}
-      <div class="front-aside">
-      <section class="front-info" aria-labelledby="fi-h">
-        <h2 id="fi-h" class="sr-only">About the book and this reader</h2>
-        <div class="fi-blurb fi-more" aria-label="Praise for The Anatomy of Melancholy">
-          <button type="button" class="fb-nav fb-prev" aria-label="Previous quotation"><svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M7.8 2.2L4 6l3.8 3.8"/></svg></button>
-          <div class="fb-track">
-            <blockquote class="fb-q"><span class="fb-tx">“The best book ever written.”</span> <cite class="fb-by">— Nicholas Lezard</cite></blockquote>
-            <blockquote class="fb-q" hidden><span class="fb-tx">“This is one of the indispensable books; for my money, it is the best of all.”</span> <cite class="fb-by">— Philip Pullman</cite></blockquote>
-            <blockquote class="fb-q" hidden><span class="fb-tx">“The only book that ever took him out of bed two hours sooner than he wished to rise.”</span> <cite class="fb-by">— James Boswell, on Samuel Johnson</cite></blockquote>
-            <blockquote class="fb-q" hidden><span class="fb-tx">“<i>The Anatomy of Melancholy</i> is, by a magnificent and somehow very English irony, one of the great comic works of the world.”</span> <cite class="fb-by">— Anthony Burgess</cite></blockquote>
-            <blockquote class="fb-q" hidden><span class="fb-tx">“The most amusing and instructive medley of quotations and classical anecdotes I ever perused.”</span> <cite class="fb-by">— Lord Byron</cite></blockquote>
-            <blockquote class="fb-q" hidden><span class="fb-tx">“…the tone of a tirade that, in the midst of its fury, smiles at itself.”</span> <cite class="fb-by">— William H. Gass</cite></blockquote>
-            <blockquote class="fb-q" hidden><span class="fb-tx">“His manner is to shroud and carry off his feelings under a cloud of learned words.”</span> <cite class="fb-by">— Charles Lamb</cite></blockquote>
-            <blockquote class="fb-q" hidden><span class="fb-tx">“A medical treatise, the greatest indeed written by a layman.”</span> <cite class="fb-by">— Sir William Osler</cite></blockquote>
-            <blockquote class="fb-q" hidden><span class="fb-tx">“An excellent book… wherein he hath piled up variety of much excellent learning.”</span> <cite class="fb-by">— Thomas Fuller</cite></blockquote>
-          </div>
-          <button type="button" class="fb-nav fb-next" aria-label="Next quotation"><svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M4.2 2.2L8 6l-3.8 3.8"/></svg></button>
-        </div>
-        <p class="fi-part"><span class="fi-h" role="heading" aria-level="3">The Book</span> In 1621, an Oxford scholar calling himself Democritus Junior set out to anatomize sadness—and ended up writing about everything: love, stars, diet, ghosts, and the cure of sorrow. Robert Burton’s book is hilarious, tender, and notoriously hard to finish, thick with Latin, Greek, and archaic allusions.</p>
-        <button type="button" class="fi-expand" aria-expanded="false">Read more</button>
-        <p class="fi-part fi-more"><span class="fi-h" role="heading" aria-level="3">The Reader</span> This edition keeps his prose unbroken without changing a word: every foreign passage translated beside the text, cryptic shorthand (“Hor.,” “Consil. 23.”) spelled out with his authors identified, and explanatory notes sitting quietly in the margin alongside Burton’s own.</p>
-        <p class="fi-part fi-more fi-coda">Burton read everything. Now you can read him.</p>
-        {% include "front_key.html" %}
-        <div class="front-tools">
-          <div class="bar-r">{% include "tools.html" %}</div>
-          <p class="front-links"><a href="about/">About</a> · <a href="authors/">Sources</a> · <a href="glossary/">Glossary</a> · <a href="table/">Index</a></p>
-        </div>
-        <div id="settings" class="settings front-settings" hidden>
-          <button type="button" class="settings-close" aria-label="Close the reading options" title="Close">×</button>
-          {% include "options.html" %}
-          <p class="settings-more"><button type="button" class="reset">Reset</button> · <a href="settings/">All reading options</a> · <a href="glossary/">Glossary</a> <span class="saved" role="status" aria-live="polite"></span></p>
-        </div>
-      </section>
-      {% if has_sortes %}
-      <div class="front-sortes">
-        <button type="button" class="sortes-btn sortes-hero">Sortes Burtonianae <span aria-hidden="true">☞</span></button>
-        <p class="front-sortes-sub">A page at random; take it as counsel</p>
-      </div>
-      {% endif %}
-      </div>
-      {% if synopses %}
-      <section class="front-syn" aria-labelledby="syn-h">
-        <h2 id="syn-h" class="front-rh"><span>Synopses</span></h2>
-        {{ synopses.sheet }}
-      </section>
-      {% endif %}
-      {% if florilegium %}
-      <section class="front-flor" aria-labelledby="flor-h">
-        <h2 id="flor-h" class="front-rh"><span>Florilegium</span></h2>
-        <p class="flor-sub">Celebrated passages</p>
-        {{ florilegium }}
-      </section>
-      {% endif %}
-      <details class="front-contents">
-        <summary><h2 id="contents-h" class="front-rh"><span>Contents</span></h2></summary>
-        <nav aria-labelledby="contents-h" class="toc-main">{{ contents }}</nav>
-      </details>
+    <p class="front-intro">In 1621, an Oxford scholar calling himself Democritus Junior set out to anatomize sadness, and ended up writing about everything: love, stars, diet, ghosts, and the cure of sorrow. In the four centuries since, Robert Burton’s book has been an obsession of writers from Samuel Johnson to Jorge Luis Borges. This site sets thousands of notes and translations beside his text.</p>
+    {% if dedication %}
+    <p class="front-enter"><a class="enter enter-first" href="{{ dedication.href }}">Enter, gentle Reader <span aria-hidden="true">☞</span></a><a class="enter enter-cont" href="{{ dedication.href }}" hidden>Continue <span aria-hidden="true">☞</span></a></p>
+    {% endif %}
+    {# the panels' stanzas from the Argument (owner, 2026-11-21: the last pointed at stays; Democritus Abderites first) #}
+    {% if stanzas %}<div class="front-stanza" aria-live="polite"{% if argument %} aria-label="From {{ argument.title }}"{% endif %}>{{ stanzas }}</div>{% endif %}
+    <div class="front-foot">
+      <nav class="front-links" aria-label="Ways into the book">
+        <a href="contents/">Contents</a>
+        {% if synopses %}<a href="contents/#synopses">Synopses</a>{% endif %}
+        {% if florilegium %}<a href="contents/#passages">Celebrated passages</a>{% endif %}
+        {% if has_sortes %}<button type="button" class="sortes-btn">A page at random</button>{% endif %}
+        <a href="about/">About</a>
+      </nav>
+      <div class="bar-r">{% include "tools.html" %}</div>
+    </div>
+    <div id="settings" class="settings front-settings" hidden>
+      {% include "options.html" %}
     </div>
   </div>
 </div>

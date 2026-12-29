@@ -43,7 +43,7 @@
   </div>
   {% if crumbs and not place %}
   <nav class="crumbs" aria-label="Breadcrumb"><ol>
-    <li><a href="{{ root or './' }}">Contents</a></li>
+    <li><a href="{{ root }}contents/">Contents</a></li>
     {% for label, href in crumbs %}
     <li>{% if href %}<a href="{{ root }}{{ href }}">{{ label }}</a>{% else %}<span aria-current="page">{{ label }}</span>{% endif %}</li>
     {% endfor %}
@@ -54,9 +54,7 @@
 {% endif %}
 {% if key not in ("settings", "home") %}
 <div id="settings" class="settings" hidden>
-  <button type="button" class="settings-close" aria-label="Close the reading options" title="Close">×</button>
   {% include "options.html" %}
-  <p class="settings-more"><button type="button" class="reset">Reset</button> · <a href="{{ root }}settings/">All reading options</a> · <a href="{{ root }}glossary/">Glossary</a> <span class="saved" role="status" aria-live="polite"></span></p>
 </div>
 {% endif %}
 <main id="main" tabindex="-1">

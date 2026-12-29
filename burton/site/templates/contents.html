@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block main %}
+{# The contents, with the celebrated passages and Burton's synopses: what the front page held until 2026-12-29 #}
+<article class="landing contents-page">
+  <h1 class="landing-title">Contents</h1>
+  {% if florilegium %}
+  <section class="front-flor" aria-labelledby="passages">
+    <h2 id="passages">Celebrated passages</h2>
+    {{ florilegium }}
+    {% if has_sortes %}<p class="contents-sortes"><button type="button" class="sortes-btn">A page at random <span aria-hidden="true">☞</span></button> <span class="note"><i>Sortes Burtonianae</i>: take it as counsel.</span></p>{% endif %}
+  </section>
+  {% endif %}
+  {% if synopses %}
+  <section class="front-syn" aria-labelledby="synopses">
+    <h2 id="synopses">Synopses</h2>
+    <p class="note">Burton’s own outlines of the three Partitions. Open one to follow its branches into the book.</p>
+    {{ synopses.sheet }}
+  </section>
+  {% endif %}
+  <section class="contents-all" aria-labelledby="whole">
+    <h2 id="whole">The whole book</h2>
+    <nav aria-labelledby="whole" class="toc-main">{{ contents }}</nav>
+  </section>
+</article>
+{% endblock %}

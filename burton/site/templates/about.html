@@ -42,7 +42,20 @@
   </div>
 
   <h2>Finding your way</h2>
-  <p>From the front page, <a href="{{ root }}search/">Search</a> scans Burton’s text, notes, and (optionally) translations offline once loaded; <em>Florilegium</em> collects celebrated passages to dip into, and <em>Sortes Burtonianae</em> opens a page at random. <a href="{{ root }}argument/">The Argument of the Frontispiece</a> pairs every engraving panel with its stanza; <a href="{{ root }}authors/">Sources</a> indexes every cited authority; <a href="{{ root }}glossary/">Glossary</a> collects humoral terms, apothecary signs, and shorthand locators; and <a href="{{ root }}table/">Index</a> preserves Burton’s 1624 alphabetical <i>Table</i>{% if profile == "private" %}, linked page by page to the Penguin text{% else %} (page links omitted in the public build){% endif %}.</p>
+  <p><a href="{{ root }}contents/">Contents</a> lists the whole book, with the celebrated passages to dip into, Burton’s own synopses, and <em>Sortes Burtonianae</em>, which opens a page at random. <a href="{{ root }}search/">Search</a> scans Burton’s text, notes, and (optionally) translations, offline once loaded. <a href="{{ root }}settings/#key">Reading options</a> holds the key to the colours and signs. <a href="{{ root }}argument/">The Argument of the Frontispiece</a> pairs every engraving panel with its stanza; <a href="{{ root }}authors/">Sources</a> indexes every cited authority; <a href="{{ root }}glossary/">Glossary</a> collects humoral terms, apothecary signs, and shorthand locators; and <a href="{{ root }}table/">Index</a> preserves Burton’s 1624 alphabetical <i>Table</i>{% if profile == "private" %}, linked page by page to the Penguin text{% else %} (page links omitted in the public build){% endif %}.</p>
+
+  <h2 id="praise">In praise of the book</h2>
+  <ul class="praise">
+    <li>“The best book ever written.” <cite>Nicholas Lezard</cite></li>
+    <li>“This is one of the indispensable books; for my money, it is the best of all.” <cite>Philip Pullman</cite></li>
+    <li>“The only book that ever took him out of bed two hours sooner than he wished to rise.” <cite>James Boswell, on Samuel Johnson</cite></li>
+    <li>“<i>The Anatomy of Melancholy</i> is, by a magnificent and somehow very English irony, one of the great comic works of the world.” <cite>Anthony Burgess</cite></li>
+    <li>“The most amusing and instructive medley of quotations and classical anecdotes I ever perused.” <cite>Lord Byron</cite></li>
+    <li>“…the tone of a tirade that, in the midst of its fury, smiles at itself.” <cite>William H. Gass</cite></li>
+    <li>“His manner is to shroud and carry off his feelings under a cloud of learned words.” <cite>Charles Lamb</cite></li>
+    <li>“A medical treatise, the greatest indeed written by a layman.” <cite>Sir William Osler</cite></li>
+    <li>“An excellent book… wherein he hath piled up variety of much excellent learning.” <cite>Thomas Fuller</cite></li>
+  </ul>
 
   <h2>Text, machine ledger, and rights</h2>
   <p>{% if profile == "private" %}This is a <strong>private build</strong> for personal study. It includes text and editorial matter from Gowland’s edition, © Penguin Books and Angus Gowland, and must not be distributed.{% else %}This is the <strong>public build</strong>: Gowland’s editorial matter (translations, interpolations, notes and page numbers) is removed, and the build is verified clean of any trace of it. The base text remains Gowland’s edited text, so publication status rests on his permission.{% endif %} All {{ n_units }} units work offline once cached.</p>

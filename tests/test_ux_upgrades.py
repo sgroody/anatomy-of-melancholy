@@ -23,13 +23,9 @@ def test_glossary_page_collect_covers_all_sections():
 def test_labyrinth_doorways_and_sortes_pool():
     book = Book("public", text_units())
     words = {u: 1200 for u in book.units}
-    html_ = labyrinth.florilegium_home_html("", book.pages, words, preview_n=3)
+    html_ = labyrinth.florilegium_list_html("", book.pages, words)
     assert 'href="2.2.3.1/"' in html_
     assert "~5 min" in html_
-    assert 'class="list' not in html_
-    assert "See more" in html_
-    assert "See less" in html_
-    assert html_.index('class="flor-more"') > html_.index('class="lab-list flor-top"')
     pool = labyrinth.sortes_pool(book, words)
     keys = {entry["key"] for entry in pool}
     assert "3.2.3.1" in keys
@@ -175,28 +171,19 @@ def test_r10_ab_picks_templates_and_glossary_chips():
                                    here=False, caption=None, zoom_title=True)
     assert "--zs:1.720" in fig
 
-    # Homepage placement, Lezard short quote, The Book/The Reader run-in heads, Celebrated passages, & header centering
-    home_tpl = (paths.ROOT / "burton" / "site" / "templates" / "home.html").read_text(encoding="utf-8")
-    assert "Florilegium" in home_tpl
-    assert (
-        home_tpl.index('class="front-syn"')
-        < home_tpl.index('class="front-flor"')
-        < home_tpl.index('class="front-contents"')
-    )
-    assert '<p class="flor-sub">Celebrated passages</p>' in home_tpl
-    assert 'class="fi-flor"' not in home_tpl
-    assert 'class="front-aside"' in home_tpl
-    assert 'class="fi-doors"' not in home_tpl
-    assert home_tpl.index("</section>") < home_tpl.index('class="front-sortes"') < home_tpl.index('class="front-syn"')
-    assert "Sortes Burtonianae" in home_tpl
-    assert "A page at random; take it as counsel" in home_tpl
-    assert '<span class="fb-tx">“The best book ever written.”</span>' in home_tpl
-    assert '<span class="fi-h" role="heading" aria-level="3">The Book</span>' in home_tpl
-    assert '<span class="fi-h" role="heading" aria-level="3">The Reader</span>' in home_tpl
-    assert "Burton read everything. Now you can read him." in home_tpl
-    assert "Nicholas Lezard" in home_tpl and "Thomas Fuller" in home_tpl
-    assert '<a href="authors/">Sources</a>' in home_tpl
-    assert '<a href="table/">Index</a>' in home_tpl
+    # The front page is one way in (owner, 2026-12-28); the rest is on the contents page, the praise in About
+    tpls = paths.ROOT / "burton" / "site" / "templates"
+    home_tpl = (tpls / "home.html").read_text(encoding="utf-8")
+    assert "from Samuel Johnson to Jorge Luis Borges" in home_tpl
+    assert home_tpl.index('class="front-intro"') < home_tpl.index("front-enter") < home_tpl.index('class="front-foot"')
+    for gone in ("Florilegium", "fi-part", "front-syn", "fb-q"):
+        assert gone not in home_tpl
+    for link in ('href="contents/"', 'href="contents/#synopses"', 'href="contents/#passages"', 'href="about/"'):
+        assert link in home_tpl
+    contents_tpl = (tpls / "contents.html").read_text(encoding="utf-8")
+    assert contents_tpl.index('id="passages"') < contents_tpl.index('id="synopses"') < contents_tpl.index('id="whole"')
+    about_praise = (tpls / "about.html").read_text(encoding="utf-8")
+    assert "Nicholas Lezard" in about_praise and "Thomas Fuller" in about_praise
     assert '<a href="{{ root }}authors/">Sources</a>' in base_tpl
     assert '<a href="{{ root }}table/">Index</a>' in base_tpl
     css = (paths.ROOT / "burton" / "site" / "static" / "edition.css").read_text(encoding="utf-8")
@@ -204,8 +191,6 @@ def test_r10_ab_picks_templates_and_glossary_chips():
     assert "--k-gloss: #7ecab8;" in css
     assert "#a04f00" not in css
     assert "#e2b45c" not in css
-    assert ".front-sortes .sortes-btn.sortes-hero" in css
-    assert ".fi-part ~ .fi-part" in css
     assert "grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr)" in css
     assert ".chapter-hairline { position: fixed;" in css
     book = Book("public", text_units())
@@ -213,12 +198,11 @@ def test_r10_ab_picks_templates_and_glossary_chips():
     assert "Open at a venture" not in toc
     assert "Florilegium" not in toc
 
-    # AB-6 A: Redesigned Aa panel + plain-English comfort labels
+    # The options in three tabs (owner, 2026-12-28)
     opt_tpl = (paths.ROOT / "burton" / "site" / "templates" / "options.html").read_text(encoding="utf-8")
     for ctrl in ('name="spacing"', 'name="calm"', 'name="cleanProse"', 'name="hairline"'):
         assert ctrl in opt_tpl
-    assert "Progress bar:" in opt_tpl
-    assert "Margins &amp; Reading Comfort" in opt_tpl
+    assert opt_tpl.count('role="tab"') == 3 and opt_tpl.count('role="tabpanel"') == 3
 
     # AB-8 A: Self-demonstrating About essay with public/private safety
     about_tpl = (paths.ROOT / "burton" / "site" / "templates" / "about.html").read_text(encoding="utf-8")
@@ -232,6 +216,9 @@ def test_r10_ab_picks_templates_and_glossary_chips():
     assert "per consensum" in heads
     assert "atra bilis" in heads
     assert "℞" in heads
+    # readers never see the notes that instruct the translator
+    shown = " ".join(c["note"] for c in chips)
+    assert "do not modernise" not in shown and "in the note" not in shown
     assert all("melancholy" not in c["forms"] for c in chips)
 
 

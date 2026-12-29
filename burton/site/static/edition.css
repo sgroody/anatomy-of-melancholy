@@ -91,59 +91,79 @@ header.site .home-s { font-variant-caps: normal; letter-spacing: 0.02em; font-st
   max-height: 70vh; overflow: auto; padding: 0.6rem 0.9rem; background: var(--pop-bg); border: 1px solid var(--rule);
   border-radius: 4px; box-shadow: var(--pop-shadow);
 }
-/* AB-6 A: Redesigned 3-column Reading Options drawer with segmented pills, swatches & calm aids */
-.settings { max-width: var(--page); margin: 0 auto; padding: 0.7rem 16px 0.85rem; font-size: 0.85em; line-height: 1.35;
-  border-bottom: 1px solid var(--rule); position: relative; }
-.opt-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem 1.4rem; align-items: start; }
-@media (max-width: 50rem) { .opt-grid { grid-template-columns: 1fr; } }
-.opt-col-h { margin: 0 0 0.45rem; font-weight: 400; font-variant-caps: all-small-caps; letter-spacing: 0.08em;
-  color: var(--accent); font-size: 0.96em; border-bottom: 1px solid var(--rule); padding-bottom: 0.15rem; }
-.settings > * + * { margin-top: 0.45rem; }
-.settings fieldset { border: none; margin: 0 0 0.5rem; padding: 0; }
-.settings legend { font-variant-caps: all-small-caps; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 0.22rem; font-size: 0.92em; }
-.seg-group { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; max-width: 100%; }
-.seg-opt { display: inline-flex; cursor: pointer; position: relative; border-right: 1px solid var(--rule); padding: 0 !important; margin: 0 !important; }
-.seg-opt:last-child { border-right: 0; }
-.seg-opt > span { padding: 0.18rem 0.56rem; font-size: 0.9em; white-space: nowrap; }
+/* the reading options (owner, 2026-12-29: three tabs, each switch beside the sign it carries on the page) */
+.settings { margin: 0 auto; padding: 0.7rem 1.2rem 0.85rem; font-size: 0.92rem; line-height: 1.35; position: relative; }
+.opt-head { display: flex; align-items: flex-end; border-bottom: 1px solid var(--rule); margin-bottom: 0.4rem; }
+.opt-tabs { display: flex; gap: 1.4rem; margin-right: auto; }
+.opt-tabs button { background: none; border: 0; border-bottom: 2px solid transparent; margin: 0 0 -1px; padding: 0.35rem 0.1rem 0.4rem;
+  font: inherit; font-size: 1.06em; color: var(--muted); cursor: pointer; }
+.opt-tabs button:hover { color: var(--accent); }
+.opt-tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.opt-panel[hidden] { display: none; }
+.opt-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3rem 1rem; padding: 0.4rem 0; }
+.seg-group { display: inline-flex; border: 1px solid var(--rule); border-radius: 5px; overflow: hidden; max-width: 100%; }
+.settings .seg-opt { display: inline-flex; cursor: pointer; position: relative; border-right: 1px solid var(--rule); }
+.settings .seg-opt:last-child { border-right: 0; }
+.seg-opt > span { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 2.1rem; padding: 0 0.72rem; white-space: nowrap; }
+.seg-opt .ic { width: 1rem; height: 1rem; }
 .seg-opt:has(> input:checked) > span { background: var(--accent); color: var(--paper); }
-.seg-opt:has(> input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
-.sw-group { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.3rem; }
-.sw-opt { display: inline-flex !important; align-items: center; gap: 0.3rem; padding: 0.15rem 0.48rem !important;
-  border: 1px solid var(--rule); border-radius: 4px; cursor: pointer; font-size: 0.88em; position: relative; }
+.seg-opt:has(> input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; box-shadow: inset 0 0 0 4px var(--paper); }
+/* the text size as four growing letters, the line spacing as lines drawn closer or wider */
+.seg-a .seg-opt > span, .seg-sp .seg-opt > span { width: 2.75rem; padding: 0; box-sizing: border-box; }
+.seg-sp .seg-opt > span { width: 3.67rem; }
+.opt-a { line-height: 1; } .opt-a1 { font-size: 0.85rem; } .opt-a2 { font-size: 1.08rem; } .opt-a3 { font-size: 1.36rem; } .opt-a4 { font-size: 1.7rem; }
+.seg-sp svg { width: 1.45rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.sw-group { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.3rem 0; }
+.settings .sw-opt { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 1.9rem; padding: 0 0.55rem;
+  border: 1px solid var(--rule); border-radius: 4px; cursor: pointer; font-size: 0.94em; position: relative; box-sizing: border-box; }
 .sw-opt:has(> input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .sw-opt:has(> input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
 .sw-dot { width: 0.72rem; height: 0.72rem; border-radius: 50%; display: inline-block; border: 1px solid var(--rule); flex: 0 0 auto; }
-.opt-badge { display: flex !important; align-items: baseline; gap: 0.42rem; margin: 0.22rem 0; font-size: 0.92em; cursor: pointer; }
-.opt-mb { display: inline-block; min-width: 1.3em; text-align: center; border-radius: 2px; font-size: 0.8em;
-  line-height: 1.25; padding: 0 0.2em; font-style: normal; flex: 0 0 auto; }
-.opt-mb-a { background: var(--accent); color: var(--paper); }
+.settings .opt-sw { display: flex; align-items: center; gap: 0.8rem; padding: 0.34rem 0; cursor: pointer; }
+.opt-sw .opt-bt { flex: 1; } .opt-sw small { display: block; font-size: 0.84em; line-height: 1.25; color: var(--muted); }
+.opt-sw > input { appearance: none; flex: 0 0 auto; width: 2.5rem; height: 1.4rem; margin: 0; border: 1px solid var(--muted); border-radius: 0.7rem;
+  position: relative; cursor: pointer; background: transparent; }
+.opt-sw > input::after { content: ""; position: absolute; top: 50%; left: 0.2rem; width: 0.9rem; height: 0.9rem; margin-top: -0.45rem;
+  border-radius: 50%; background: var(--muted); }
+.opt-sw > input:checked { background: var(--accent); border-color: var(--accent); }
+.opt-sw > input:checked::after { background: var(--paper); left: auto; right: 0.2rem; }
+.opt-sw > input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (forced-colors: active) { .opt-sw > input { appearance: auto; } .opt-sw > input::after { content: none; } }
+.settings .opt-ck { display: flex; align-items: baseline; gap: 0.55rem; padding: 0.22rem 0; cursor: pointer; }
+.opt-latin { padding: 0.35rem 0 0; }
+.opt-tokey { margin: 0.4rem 0 0; }
+.opt-bare-note { display: none; margin: 0.3rem 0 0.5rem; font-style: italic; color: var(--muted); }
+.text-only .opt-bare-note { display: block; }
+.text-only .opt-bare-note ~ .opt-sw { opacity: 0.5; }
+.opt-mb { box-sizing: border-box; width: 2.3rem; text-align: center; font-style: normal; flex: 0 0 auto; }
+.opt-mb-a { width: 1.3rem; margin: 0 0.5rem; background: var(--accent); color: var(--paper); border-radius: 2px; line-height: 1.25; font-size: 0.86em; }
 .opt-mb-g { color: var(--k-expl); font-style: italic; }
-.opt-mb-tr { color: var(--la); font-style: normal; border-left: 2px dotted var(--la); padding-left: 0.35em; min-width: 1.5em; }
+.opt-mb-tr { color: var(--la); font-style: italic; }
 .opt-mb-c { color: var(--k-cite); }
 .opt-mb-k { color: var(--k-bible); }
 .opt-mb-w { color: var(--k-gloss); font-style: italic; }
 .opt-mb-r { color: var(--muted); }
-.opt-calm { margin-top: 0.35rem; padding-top: 0.45rem; border-top: 1px dashed var(--rule); }
-.opt-bare { margin-top: 0.35rem; padding-top: 0.35rem; border-top: 1px dotted var(--rule); }
-.settings > .opt-key, .settings > .opt-sample, .settings > .settings-more, .settings > p { margin-top: 0.55rem; }
 .settings[hidden] { display: none; }
 /* the options open over the page under the signs, and the wheel over them scrolls them alone (owner, 2026-11-20:
    "scrolling down should scroll down on the reader options window") */
 .settings:not(.settings-page) { overscroll-behavior: contain; }
-body:not(.page-home) .settings:not(.settings-page) { position: fixed; top: 3.2rem; right: 1rem; z-index: 44;
-  width: min(60rem, calc(100vw - 2rem)); max-height: calc(100vh - 4.2rem); overflow: auto; background: var(--paper);
-  border: 1px solid var(--rule); border-radius: 6px; box-shadow: var(--pop-shadow); box-sizing: border-box; }
-@media (min-width: 1100px) and (hover: hover) {
-  body:not(.page-home) .settings:not(.settings-page) { right: 3.2rem; width: min(60rem, calc(100vw - 6.4rem)); } }
-.opt-key > summary { cursor: pointer; font-variant-caps: all-small-caps; letter-spacing: 0.06em; color: var(--accent); }
+.settings:not(.settings-page) { position: fixed; top: 3.2rem; right: 1rem; z-index: 44; box-sizing: border-box;
+  width: min(27rem, calc(100vw - 2rem)); max-height: calc(100vh - 4.2rem); overflow: auto; background: var(--paper);
+  border: 1px solid var(--rule); border-radius: 6px; box-shadow: var(--pop-shadow); }
+@media (min-width: 1100px) and (hover: hover) { .settings:not(.settings-page) { right: 3.2rem; } }
+/* on a phone they rise from the foot, the text they change still in view above */
+@media (max-width: 40rem) {
+  .settings:not(.settings-page) { top: auto; right: 0; bottom: 0; left: 0; width: auto; max-height: 72vh; padding: 0.5rem 1rem 1.1rem;
+    border-width: 1px 0 0; border-radius: 14px 14px 0 0; } }
 .opt-key .ok-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.3rem 1.6rem;
   margin-top: 0.2rem; }
-.settings-close { position: absolute; top: 0.3rem; right: 0.4rem; z-index: 1; border: 0; background: none; font: inherit;
-  font-size: 1.5rem; line-height: 1; padding: 0.1rem 0.45rem; color: var(--muted); cursor: pointer; border-radius: 3px; }
+.settings-close { border: 0; background: none; font: inherit; font-size: 1.5rem; line-height: 1; min-width: 2.2rem; min-height: 2.2rem;
+  margin-right: -0.6rem; color: var(--muted); cursor: pointer; border-radius: 3px; }
 .settings-close:hover, .settings-close:focus-visible { color: var(--accent); }
-.settings label { display: block; }
-.settings-more { margin: 0; }
-.settings-page { border: none; padding: 0; font-size: 1em; max-width: none; }
+.settings-more { display: flex; align-items: baseline; gap: 1.1rem; margin: 0.6rem 0 0; padding-top: 0.5rem; border-top: 1px solid var(--rule); }
+.settings-more .reset, .settings-page .reset { padding: 0; font: inherit; text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 0.2em; color: inherit; }
+.settings-page { padding: 0; font-size: 1em; max-width: 30rem; margin: 0; }
+.settings-page h2 { margin: 1.4rem 0 0.3rem; }
 footer.site { border-top: 1px solid var(--rule); margin-top: 3rem; font-size: 0.8em; color: var(--muted); }
 .pager { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
 .pager a { display: block; max-width: 48%; text-decoration: none; color: var(--ink); }
@@ -173,7 +193,8 @@ footer.site { border-top: 1px solid var(--rule); margin-top: 3rem; font-size: 0.
 
 main { max-width: var(--page); margin: 0 auto; padding: 0 16px; }
 .unit, .home-page, .landing, .prose { max-width: var(--measure); }
-@media (max-width: 1099px) { .unit, .landing, .prose { margin-left: auto; margin-right: auto; } }
+.landing, .prose { margin-left: auto; margin-right: auto; }
+@media (max-width: 1099px) { .unit { margin-left: auto; margin-right: auto; } }
 .banner { margin: 1rem 0; padding: 0.4rem 0.7rem; border-left: 3px solid var(--accent); background: var(--pop-bg); font-size: 0.9em; }
 
 /* ------------------------------------------------------------ contents tree */
@@ -807,249 +828,74 @@ main:has(> .front) { max-width: 108rem; } /* room for the word to a new reader b
 @media (prefers-reduced-motion: no-preference) { .front .fs-map img { transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1); } }
 .front .fs-map.fs-zoomed img { transform: translate(calc(50% - var(--zx)), calc(50% - var(--zy))) scale(var(--zs)); }
 .front .fs-map.fs-zoomed :is(.fs-panel, .fs-title) { visibility: hidden; }
-/* the side: the title across; below it the way in (and a panel's stanza) beside the word to a new reader; then the
-   synopses and contents, their rules as long as the way in; the informational pages at the foot (owner, 2026-11-20) */
-/* its type no larger than the window's height allows, so the front page is one screen at any type size: a title page,
-   taken in at once (owner, 2026-11-21: "no scroll bars ... until one opens synopses/contents") */
-.front-side { font-size: min(1em, 2.2vh); --fcol: clamp(19.5em, 49cqi, 22.7em); container: front-side / inline-size; display: flex; flex-direction: column; padding-top: 0.25rem; max-width: 76rem;
-  min-height: calc(100vh - 2rem); box-sizing: border-box; }
+/* the side: the title, two sentences, the way in, the stanza, one line of links at the foot (owner, 2026-12-29). Its type is
+   sized by the window's height as well as the reader's choice, so the front page is one screen at any type size */
+.front-side { font-size: min(1.12em, 2.35vh); display: flex; flex-direction: column; box-sizing: border-box; max-width: 52rem;
+  min-height: calc(100vh - 2rem); padding-top: 3vh; }
 @media (min-width: 1100px) and (hover: hover) { .front-side { padding-right: 2.4rem; } } /* clear of the ❧ at the window's edge */
-@media (min-width: 60rem) and (max-width: 1180px) { .front { gap: 1.4rem; } }
-.home-page h1.front-title, .front-title { font-weight: 400; text-transform: uppercase; letter-spacing: 0.14em; line-height: 1.15; margin: 0 0 0.45rem; text-align: left; font-variant-caps: normal; }
-.front-title .ft-1 { display: block; font-size: 0.75em; }
-.front-title .ft-2 { display: block; font-size: 1.35em; }
-/* one line (owner, 2026-11-20: "of it" hung on a line of its own) */
-.front-what { font-style: italic; margin: 0.2rem 0; font-size: 0.9em; }
-@media (min-width: 60rem) { .front-what { font-size: min(0.9em, 1.36vw); white-space: nowrap; } }
-.front-by { font-variant-caps: small-caps; letter-spacing: 0.06em; margin: 0.2rem 0 0; }
-.front-row { display: grid; grid-template-columns: var(--fcol) minmax(15rem, 1fr);
-  grid-template-rows: auto auto auto auto 1fr; gap: 0 1.4rem; align-items: start; margin: 0.8rem 0 1rem; }
-.front-left { grid-area: 1 / 1; min-width: 0; }
-.front-aside { grid-column: 2; grid-row: 1 / 6; max-width: 40rem; min-width: 0; } /* its height goes to the last, flexible row: it pushes nothing down */
-.front-syn { grid-area: 2 / 1; }
-.front-flor { grid-area: 3 / 1; width: var(--fcol); max-width: 100%; margin: 0 0 0.75rem; }
-.front-contents { grid-area: 4 / 1; }
-/* a brace inside a Partition open: the box keeps to the top row, its first paragraph only, and the synopses take the
-   width to the right of the engraving (owner, 2026-11-21) */
-.front-row:has(.front-syn .syn-root:not(.syn-leaf, .syn-shut)) .front-aside { grid-row: 1; }
-.front-row:has(.front-syn .syn-root:not(.syn-leaf, .syn-shut)) .front-info:not(.fi-full) .fi-more,
-.front-row:has(.front-syn .syn-root:not(.syn-leaf, .syn-shut)) .front-aside:not(:has(.front-info.fi-full)) .front-sortes { display: none; }
-.front-row:has(.front-syn .syn-root:not(.syn-leaf, .syn-shut)) .front-info:not(.fi-full) .fi-part:not(.fi-more) { display: -webkit-box; -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
-.front-row:has(.front-syn .syn-root:not(.syn-leaf, .syn-shut)) .front-syn { grid-column: 1 / -1; }
-/* shortened, the box can be opened again where it is; the synopses then stand below it (owner, 2026-11-21) */
-.fi-expand { display: none; }
-.front-row:has(.front-syn .syn-root:not(.syn-leaf, .syn-shut)) .fi-expand { display: inline-block; margin: 0.15rem 0 0; padding: 0; border: 0; background: none; font: inherit;
-  font-variant-caps: all-small-caps; letter-spacing: 0.08em; color: var(--accent); cursor: pointer; }
-.fi-expand:hover, .fi-expand:focus-visible { text-decoration: underline; text-underline-offset: 0.2em; }
-/* the way in as wide as the column, so the rules below end where its rules end (owner, 2026-11-20) */
-.front-door { margin: 0 0 0.8rem; }
-.front-enter { margin: 0; }
-.enter { display: block; text-align: center; font-size: 1.25em; color: var(--accent); text-decoration: none;
-  border-top: 1px solid var(--accent); border-bottom: 1px solid var(--accent); padding: 0.2rem 0.6rem; letter-spacing: 0.06em; }
+@media (min-width: 60rem) and (max-width: 1180px) { .front { gap: 1.6rem; } }
+.home-page h1.front-title, .front-title { font-size: clamp(1.4em, 3.1vw, 2.8em); font-weight: 400; text-transform: uppercase; letter-spacing: 0.12em;
+  line-height: 1.08; margin: 0; text-align: left; font-variant-caps: normal; }
+.front-title .ft-1 { display: block; font-size: 0.62em; letter-spacing: 0.14em; margin-bottom: 0.15em; }
+.front-title .ft-2 { display: block; font-size: 1.2em; }
+.front-what { font-style: italic; margin: 0.7em 0 0; font-size: 1.05em; line-height: 1.35; }
+.front-by { font-variant-caps: small-caps; letter-spacing: 0.06em; margin: 0.35em 0 0; }
+.front-intro { margin: 1.2em 0 0; max-width: 32em; line-height: 1.5; hyphens: auto; }
+.front-enter { display: flex; flex-wrap: wrap; gap: 0.7em; margin: 1.4em 0 0; }
+.enter { font-size: 1.15em; letter-spacing: 0.03em; line-height: 1.3; padding: 0.42em 1.2em 0.48em; border: 1px solid var(--accent); border-radius: 3px;
+  background: var(--accent); color: var(--paper); text-decoration: none; }
 .enter[hidden] { display: none; }
-.enter:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
-.front-enter.has-ribbon { display: grid; grid-template-columns: 1fr 1.25fr; gap: 0.45rem; }
-.front-enter.has-ribbon .enter { padding: 0.2rem 0.35rem; font-size: 1.12em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.enter:hover { background: color-mix(in srgb, var(--accent) 86%, var(--ink)); }
+/* a returning reader's first choice is their place; the beginning stands beside it, in outline */
+.has-ribbon .enter-cont { order: -1; }
+.has-ribbon .enter-first { background: none; color: var(--accent); }
+.has-ribbon .enter-first:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
 /* AB-2 B: Pure full-width verse under the way in, stanza eyebrow hint on first panel */
-.front-stanza { display: grid; margin: 0 0 0.85rem; font-size: 0.98em; }
+.front-stanza { display: grid; margin: 1.9em 0 1.2em; font-size: 0.96em; }
 .front-stanza > .fs-st { grid-area: 1 / 1; display: block; }
 .front-stanza > .fs-st[hidden] { display: block; visibility: hidden; }
 .fs-st-h { font-variant-caps: all-small-caps; letter-spacing: 0.07em; color: var(--accent); margin: 0 0 0.25rem; font-size: 0.92em; }
 .fs-st-hint { color: var(--muted); font-variant-caps: normal; letter-spacing: 0; font-style: italic; font-weight: 400; font-size: 0.92em; }
 .fs-st-l { font-style: italic; margin: 0; line-height: 1.42; }
 .fs-st-side { display: none; }
-/* the word to a new reader: rotating quotation strip, owner copy, key, and Sortes */
-.front-info { position: relative; font-size: min(0.8em, 18px); line-height: 1.38; border: 1px solid var(--rule); border-radius: 4px;
-  padding: 0.55rem 0.9rem 0.45rem; background: color-mix(in srgb, var(--paper) 94%, var(--ink)); }
-.fi-blurb { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.15rem;
-  margin: -0.05rem -0.35rem 0.42rem; padding-bottom: 0.38rem; border-bottom: 1px solid var(--rule); }
-.fb-track { display: grid; cursor: pointer; align-items: center; }
-.fb-q { grid-area: 1 / 1; margin: 0; font-size: 0.92em; line-height: 1.3; font-style: italic; text-align: center; color: var(--note-ink); }
-.fb-q[hidden] { display: block; visibility: hidden; pointer-events: none; }
-.fb-by { display: block; font-style: normal; font-variant-caps: all-small-caps; letter-spacing: 0.06em;
-  color: var(--muted); font-size: 0.9em; margin: 0.14rem 0 0; }
-.fb-nav { width: 1.25rem; height: 1.6rem; border: 0; background: none; padding: 0; color: var(--muted); cursor: pointer;
-  display: inline-flex; align-items: center; justify-content: center; border-radius: 2px; opacity: 0.65; }
-.fb-nav svg { width: 0.72rem; height: 0.72rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-@media (hover: hover) {
-  .fb-nav { opacity: 0; transition: opacity 0.18s ease, color 0.15s ease; }
-  .fi-blurb:hover .fb-nav, .fi-blurb:focus-within .fb-nav { opacity: 0.82; }
-}
-.fb-nav:hover, .fb-nav:focus-visible { opacity: 1 !important; color: var(--accent); }
-.fi-part { margin: 0; hyphens: auto; }
-.fi-part ~ .fi-part { margin-top: 0.65rem; }
-.fi-coda { font-style: italic; color: var(--accent); margin-top: 0.45rem !important; }
-/* run-in heads, red (owner, 2026-11-21) */
-.fi-h { margin-right: 0.3em; font-variant-caps: all-small-caps; letter-spacing: 0.1em; color: var(--accent); }
-/* the signs, drawn as on the page */
-.fi-k { font-variant-caps: all-small-caps; letter-spacing: 0.07em; color: var(--muted); }
-.fi-cite { color: var(--k-cite); }
-.fi-la { color: var(--la); }
-.fi-grc { color: var(--grc); }
-.fi-ul { text-decoration: underline; text-decoration-color: var(--rule); text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
-.fi-dm { color: var(--muted); font-size: 1.15em; line-height: 1; }
-.fi-keys .fi-cite { font-size: 1.1em; }
-.fi-box { display: inline-block; min-width: 1.15em; padding: 0 0.12em; background: var(--accent); color: var(--paper);
-  border-radius: 2px; line-height: 1.25; font-size: 0.8em; font-style: normal; text-align: center; }
-/* the key (front_key.html): each sign with a plain word, matching current post-R10 UX */
-.fi-keys { margin-top: 0.4rem; }
-.fi-key > summary { cursor: pointer; width: fit-content; font-variant-caps: all-small-caps; letter-spacing: 0.1em; color: var(--accent); }
-.fk-lab { font-variant-caps: all-small-caps; letter-spacing: 0.1em; color: var(--accent); margin-right: 0.6em; }
-.fk-strip { margin: 0; line-height: 1.65; }
-.fk-it { white-space: nowrap; margin-right: 0.78em; }
-.fk-w { color: var(--muted); font-size: 0.92em; }
-.fk-rule { border-left: 2px solid var(--accent); padding-left: 0.3em; }
 .fk-term { text-decoration: underline dotted var(--k-gloss); text-decoration-thickness: 1.5px; text-underline-offset: 0.18em; }
-.fi-expl { color: var(--k-expl); } .fi-gloss { color: var(--k-gloss); }
-.fk-page-d { position: relative; margin-top: 0.15rem; }
-/* opened by a plus that turns to a cross (owner, 2026-11-21: "something other than a triangle") */
-.fk-page-d > summary { list-style: none; }
-.fk-page-d > summary::-webkit-details-marker { display: none; }
-.fk-page-d > summary::before { content: "+"; display: inline-block; width: 0.9em; margin-right: 0.25em; text-align: center;
-  font-variant-caps: normal; font-size: 1.15em; line-height: 1; transition: rotate .2s; }
-.fk-page-d[open] > summary::before { rotate: 45deg; }
-/* the specimen: a few real lines of Burton set as the reader sets them, over the box, large enough to read; each sign
-   lights its pair, names open who they were (owner, 2026-11-21) */
-.sp { position: absolute; z-index: 6; bottom: 1.7em; right: -1.2rem; width: min(40rem, calc(100vw - 2rem));
-  padding: 0.55rem 0.8rem 0.65rem; box-sizing: border-box; background: var(--paper); border: 1px solid var(--rule);
-  border-radius: 6px; box-shadow: var(--pop-shadow); font-size: 15px; line-height: 1.45; }
-.sp-h { margin: 0 0 0.3rem; font-variant-caps: all-small-caps; letter-spacing: 0.06em; color: var(--muted); }
-.sp-hint { margin-left: 0.5em; font-variant-caps: normal; letter-spacing: 0; font-style: italic; }
-.sp-body { display: grid; grid-template-columns: minmax(0, 1fr) 13.5rem; gap: 0.3rem 1.1rem; }
-.sp-text { margin: 0; text-align: justify; hyphens: auto; }
-.sp-m { font-size: 0.85em; line-height: 1.35; color: var(--note-ink); }
-.sp-card { margin: 0 0 0.45rem; padding: 0.05rem 0.3rem 0.05rem 0.45rem; border-radius: 2px; cursor: pointer; }
-.sp-sn { border-left: 2px solid var(--accent); }
-.sp-tr { border-left: 1px dotted color-mix(in srgb, var(--la) 60%, var(--paper)); color: var(--la); }
-.sp-cc { border-left: 1px solid transparent; }
-.sp-gl { border-left: 1px solid transparent; }
-.sp-lem-gl { color: var(--k-gloss); font-style: italic; }
-.sp-glw { text-decoration: underline dotted var(--k-gloss); text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; cursor: pointer; border-radius: 2px; }
-.sp-n { display: inline-block; min-width: 1.15em; padding: 0 0.12em; text-align: center; background: var(--accent); color: var(--paper);
-  border-radius: 2px; line-height: 1.25; font-size: 0.8em; }
-.sp-k { font-variant-caps: all-small-caps; letter-spacing: 0.07em; color: var(--muted); }
-.sp-k-c, .sp-ic { color: var(--k-cite); }
-.sp-ic { font-size: 0.8em; vertical-align: 0.35em; margin-left: 0.05em; cursor: pointer; }
-.sp-ref { color: var(--accent); font-size: 0.62em; vertical-align: 0.6em; line-height: 0; padding: 0 0.12em; cursor: pointer; }
-.sp-la { color: var(--la); cursor: pointer; border-radius: 2px; }
-.sp .hot { background: var(--hot); }
-.sp .pinned { outline: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 1px; }
-.sp-nm { position: relative; text-decoration: underline; text-decoration-color: var(--rule); text-decoration-thickness: 1px;
-  text-underline-offset: 0.22em; cursor: help; }
-.sp-who { display: none; position: absolute; left: 0; bottom: calc(100% + 0.3rem); z-index: 7; width: 17.5rem; padding: 0.38rem 0.58rem;
-  font-style: normal; font-size: 0.88rem; line-height: 1.35; color: var(--ink); text-align: left; background: var(--pop-bg);
-  border: 1px solid var(--rule); border-radius: 4px; box-shadow: var(--pop-shadow); white-space: normal; }
-.sp-peek-hint { display: block; margin-top: 0.22rem; font-style: italic; font-size: 0.9em; color: var(--muted); }
-.sp-m .sp-who { left: auto; right: 0; }
-.sp-nm:hover > .sp-who, .sp-nm:focus > .sp-who, .sp-nm.open > .sp-who { display: block; }
-.sp-dates { color: var(--muted); }
-@media (max-width: 40rem) { .sp-body { grid-template-columns: minmax(0, 1fr); } }
-/* the signs and the informational pages on one line (owner, 2026-11-21) */
-.front-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.7rem; margin: 0.45rem -0.4rem 0;
-  padding-top: 0.4rem; border-top: 1px solid var(--rule); }
-.front-tools .bar-r { justify-self: start; display: flex; flex-wrap: wrap; gap: 0.2rem 0.3rem; padding: 0; }
-.front-tools .bar-r a, .front-tools .bar-r button { width: auto; height: auto; min-height: 1.9rem; gap: 0.3rem; padding: 0.1rem 0.45rem; }
-.front-tools .hsearch.open { order: 9; flex-basis: 100%; }
-.front-tools .settings-toggle { font-size: 1em; }
-.front-links { margin: 0; white-space: nowrap; color: var(--muted); font-size: 0.95em; }
-/* the options open over the page from the widget, as from the floating one elsewhere */
-.front-settings { position: fixed; top: 1rem; right: 1rem; z-index: 44; width: min(60rem, calc(100vw - 2rem));
-  max-height: calc(100vh - 2rem); overflow: auto; background: var(--paper); border: 1px solid var(--rule);
-  border-radius: 6px; box-shadow: var(--pop-shadow); box-sizing: border-box; font-size: 0.85rem; line-height: 1.4; }
-@media (min-width: 1100px) and (hover: hover) { .front-settings { right: 3.2rem; width: min(60rem, calc(100vw - 6.4rem)); } }
-/* the section heads between rubric rules: —— Synopses —— (owner, 2026-11-20) */
-.front-rh { display: flex; align-items: center; gap: 0.7em; margin: 0 0 0.35rem; font-size: 0.95em; font-weight: 400;
-  font-variant-caps: all-small-caps; letter-spacing: 0.12em; }
-.front-rh::before, .front-rh::after { content: ""; flex: 1 1 0; height: 1px; background: var(--accent); }
-.front-syn { width: var(--fcol); max-width: 100%; margin: 0.8rem 0 0.7rem; } /* room for a name and its folded brace (edition.js: 22em of the sheet) */
-.front-syn:has(.syn-part:not(.syn-shut)) { width: auto; } /* an open Partition's sheets take the column */
-.front-syn .syn-sheet { margin: 0; }
-.front-flor .lab-list { margin: 0.12rem 0 0; }
-.front-flor .lab-item { margin: 0.24rem 0; font-size: 0.88em; line-height: 1.26; }
-.front-flor .lab-note { font-size: 0.9em; line-height: 1.22; }
-.flor-sub { margin: -0.22rem 0 0.24rem; text-align: center; font-style: italic; font-size: 0.86em; color: var(--muted); }
-.flor-more { margin-top: 0.3rem; }
-.flor-more > summary { list-style: none; cursor: pointer; width: fit-content; font-variant-caps: all-small-caps;
-  letter-spacing: 0.09em; font-size: 0.86em; color: var(--accent); }
-.flor-more > summary::-webkit-details-marker { display: none; }
-.flor-more > summary::after { content: ""; display: inline-block; width: 0.32em; height: 0.32em;
-  margin: 0 0 0.1em 0.42em; border-right: 1px solid var(--muted); border-bottom: 1px solid var(--muted); rotate: -45deg;
-  transition: rotate .2s; }
-.flor-more[open] > summary::after { rotate: 45deg; }
-.flor-more[open] .flor-more-closed { display: none; }
-.flor-more:not([open]) .flor-more-open { display: none; }
-.front-contents { width: var(--fcol); max-width: 100%; }
-.front-contents[open] { width: auto; }
-.front-contents > summary { list-style: none; cursor: pointer; }
-.front-contents > summary::-webkit-details-marker { display: none; }
-.front-contents > summary .front-rh::after { flex: 1 1 0; }
-.front-contents > summary:hover .front-rh, .front-contents > summary:focus-visible .front-rh { color: var(--accent); }
-/* a drawn chevron (the fonts have no small triangles, V9): right when folded, down when open */
-.front-contents > summary .front-rh span::after { content: ""; display: inline-block; width: 0.32em; height: 0.32em;
-  margin: 0 0 0.12em 0.45em; border-right: 1px solid var(--muted); border-bottom: 1px solid var(--muted); rotate: -45deg;
-  transition: rotate .2s; }
-.front-contents[open] > summary .front-rh span::after { rotate: 45deg; }
+.front-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem 1.4rem; margin-top: auto; padding-top: 0.7em; border-top: 1px solid var(--rule); }
+.front-links { display: flex; flex-wrap: wrap; gap: 0.35em 1.4em; font-size: 0.94em; }
+@media (min-width: 60rem) { .front-links { flex-wrap: nowrap; white-space: nowrap; } }
+.front-links :is(a, .sortes-btn) { font: inherit; letter-spacing: 0; font-variant-caps: normal; color: var(--ink); background: none; border: 0; border-radius: 0; padding: 0; cursor: pointer;
+  text-decoration: underline; text-decoration-color: var(--rule); text-decoration-thickness: 1px; text-underline-offset: 0.24em; }
+.front-links :is(a, .sortes-btn):hover { color: var(--accent); text-decoration-color: currentColor; }
+.front-foot .bar-r { display: flex; flex: 0 0 auto; align-items: center; gap: 0.3rem; padding: 0; }
+/* from the foot of the front page the options open upwards */
+@media (min-width: 40.01rem) { .settings.front-settings { top: auto; bottom: 4rem; font-size: 0.92rem; max-height: calc(100vh - 5rem); } }
+/* the contents page: the celebrated passages, the synopses, the whole book (owner, 2026-12-29) */
+.contents-page section { margin-top: 2.2rem; }
+.contents-page h2 { scroll-margin-top: 1rem; }
+.contents-page .front-syn .syn-sheet { margin: 0.6rem 0 0; }
+.contents-sortes { margin: 1rem 0 0; }
 /* a short window (laptops 720–900 px high): the same page, set tighter with zero scrollbars */
 @media (min-width: 60rem) and (max-height: 920px) {
   .front { padding: 0.35rem 0; }
   .front .front-eng { top: 0.35rem; }
   .front .front-eng img, .front .fs-map img { max-height: calc(100vh - 0.7rem); }
-  .front-side { padding-top: 0; min-height: 0; }
-  .home-page h1.front-title, .front-title { font-size: 1.6rem; margin: 0 0 0.15rem; }
-  .front-row { margin: 0.35rem 0 0.4rem; }
-  .enter { font-size: 1.04em; }
-  .front-door { margin: 0 0 0.55rem; }
-  .front-stanza { font-size: 0.86em; margin-bottom: 0.45rem; }
-  .front-syn { margin: 0.35rem 0 0.42rem; }
-  .front-flor { margin: 0 0 0.45rem; }
-  .front-flor .lab-item { margin: 0.2rem 0; font-size: 0.84em; line-height: 1.22; }
-  .front-flor .lab-note { font-size: 0.88em; line-height: 1.22; }
-  .front-info { font-size: min(0.74em, 15.2px); line-height: 1.3; padding: 0.42rem 0.72rem 0.36rem; }
-  .fi-blurb { margin-bottom: 0.3rem; padding-bottom: 0.28rem; }
-  .fi-part ~ .fi-part { margin-top: 0.5rem; }
-  .fi-coda { margin-top: 0.34rem !important; }
-  .fi-keys { margin-top: 0.28rem; }
-  .fk-strip { line-height: 1.5; }
-  .front-sortes { margin-top: 0.38rem; padding: 0.3rem 0.5rem; font-size: min(0.74em, 15.2px); }
-  .front-sortes .sortes-btn.sortes-hero { padding: 0.22rem 0.68rem; font-size: 0.96em; }
-  .front-tools { margin-top: 0.34rem; padding-top: 0.3rem; }
+  .front-side { min-height: calc(100vh - 0.7rem); padding-top: 3.4vh; padding-bottom: 0.3rem; }
 }
-/* Sortes Burtonianae beneath the right-hand infobox (R11-A Option C: filled accent button + side caption) */
-.front-sortes { margin-top: 0.48rem; padding: 0.36rem 0.58rem; border: 1px dotted var(--rule); border-radius: 4px;
-  display: flex; align-items: center; justify-content: space-between; gap: 0.35rem 0.65rem;
-  font-size: min(0.8em, 18px); line-height: 1.25; }
-.front-sortes .sortes-btn.sortes-hero { flex: 0 0 auto; background: var(--accent); color: var(--paper);
-  border: 1.5px solid var(--accent); border-radius: 4px; padding: 0.24rem 0.74rem; font-size: 0.98em;
-  letter-spacing: 0.06em; white-space: nowrap; }
-.front-sortes .sortes-btn.sortes-hero:hover,
-.front-sortes .sortes-btn.sortes-hero:focus-visible {
-  background: color-mix(in srgb, var(--accent) 86%, var(--ink));
-  border-color: color-mix(in srgb, var(--accent) 86%, var(--ink));
-  color: var(--paper); }
-.front-sortes-sub { margin: 0; font-size: 0.88em; line-height: 1.24; font-style: italic; color: var(--muted);
-  text-align: right; text-wrap: balance; }
-@media (max-width: 24rem) {
-  .front-sortes { flex-wrap: wrap; justify-content: center; }
-  .front-sortes-sub { text-align: center; }
-}
-/* narrower: the word to a new reader under the way in */
-/* too little room for the box beside the column of the way in (a narrow window, or a large type size on a laptop:
-   the box would be squeezed under ~15em and run off the screen): one column, the box straight after the way in */
-@container front-side (width < 34em) {
-  .front-row, .front-row:has(.front-syn .syn-root:not(.syn-leaf, .syn-shut)) { grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none; }
-  .front-left { display: contents; }
-  .front-row > *, .front-row:has(.front-syn .syn-root:not(.syn-leaf, .syn-shut)) > * { grid-area: auto / 1; }
-  .front-door { order: 1; max-width: var(--fcol); } .front-aside { order: 2; margin-bottom: 1rem; } .front-stanza { order: 3; }
-  .front-syn { order: 4; } .front-flor { order: 5; width: 100%; } .front-contents { order: 6; }
-  .front-links { white-space: normal; } }
 @media (max-width: 60rem) {
-  .front { grid-template-columns: 1fr; min-height: 0; }
-  .front-side { min-height: 0; }
-  .front .front-eng { position: static; }
-  .front .front-eng img, .front .fs-map img { max-height: 85vh; }
+  .front { grid-template-columns: 1fr; min-height: 0; gap: 1.1rem; }
+  .front-side { min-height: 0; padding-top: 0; max-width: none; font-size: 1.05em; }
+  .front .front-eng { position: static; text-align: center; }
+  .front .front-eng img, .front .fs-map img { max-height: 62vh; }
+  .front-foot { margin-top: 1.4rem; }
 }
+/* on a phone: the engraving smaller, the way in across the column and on the first screen; no stanza (a tap on a panel
+   goes to it in the Argument) */
+@media (max-width: 40rem) {
+  .front .front-eng img, .front .fs-map img { max-height: 36vh; }
+  .front-stanza { display: none; }
+  .front-intro { margin-top: 0.9em; line-height: 1.42; }
+  .front-enter { margin-top: 1em; }
+  .enter { flex: 1 1 auto; text-align: center; }
+  .front-foot { flex-direction: column; align-items: flex-start; }
 }
 
 /* ------------------------------------------------------------ facing translations (stage 4) */
@@ -1101,7 +947,7 @@ a.nm-x { cursor: help; } /* an identified name with no index page: the window is
 /* the KJV text of a Bible citation: in the card, or one line after Burton's note; folded after three lines */
 .kjv { display: block; margin-top: 0.15em; }
 .kjv-t { font-style: italic; }
-.kjv.fold:not(.open) .kjv-t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.kjv.fold:not(.open, .whole) .kjv-t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 .kjv-n { font-size: 0.7em; font-style: normal; color: var(--muted); padding-right: 0.15em; }
 .kjv-l { font-size: 0.85em; color: var(--muted); font-variant-caps: all-small-caps; letter-spacing: 0.04em; }
 .kjv-more { background: none; border: none; padding: 0; color: var(--k-bible); text-decoration: underline;
@@ -1219,10 +1065,11 @@ header.site .toc-panel > nav { left: 0; right: auto; }
 /* where notes would drift too far below their words, the long ones are shortened to four lines; "more" opens one */
 .fold-more { display: none; }
 @media (min-width: 1100px) {
-  .unit.sn-laid .mn-fold { max-height: 5.4em; overflow: hidden; }
+  /* --fold-h: the whole lines there is room for above the next note (edition.js) */
+  .unit.sn-laid .mn-fold { max-height: var(--fold-h, 5.4em); overflow: hidden; }
   .unit.sn-laid .mn-fold:not(:has(.mn-more)) { cursor: pointer; } /* a click opens it whole (owner, 2026-11-21) */
-  .unit.sn-laid .mn-fold2 { max-height: 2.7em; }
-  .unit.sn-laid .mn-fold3 { max-height: 1.35em; }
+  .unit.sn-laid .mn-fold2 { max-height: var(--fold-h, 2.7em); }
+  .unit.sn-laid .mn-fold3 { max-height: var(--fold-h, 1.35em); }
   .unit.sn-laid .mn-fold > .fold-more { display: block; position: absolute; right: 0; bottom: 0; padding: 0 0 0 1.6em;
     border: none; font: inherit; font-size: 0.9em; line-height: 1.35; color: var(--accent); cursor: pointer;
     background: linear-gradient(to right, transparent, var(--paper) 1.4em); }
@@ -1237,14 +1084,10 @@ header.site .toc-panel > nav { left: 0; right: auto; }
   :root[data-theme="dark"] .unit.sn-laid .mn-fold.hot > .fold-more {
     background: linear-gradient(to right, transparent, color-mix(in srgb, #e0b040 24%, var(--paper)) 1.4em); }
 }
-/* Burton's own notes: a rubric rule beside them (owner, 2026-11-04: N5 C), on the side facing the text: right in the
-   left margin (owner, 2026-11-19: P3 B, to be revisited, state/review/to-revisit.md) */
+/* Burton's own notes: a rubric rule beside them (owner, 2026-11-04: N5 C). They are
+   always in the right margin (owner, 2026-12-28; this settles P3 B) */
 @media (min-width: 1100px) {
   .unit.sn-laid .sidenote:not(.sn-restored) > .sn-body { border-left: 2px solid var(--accent); padding-left: 0.45rem; }
-  .unit.sn-laid .sidenote.mn-l:not(.sn-restored) > .sn-body { border-left: none; padding-left: 0;
-    border-right: 2px solid var(--accent); padding-right: 0.45rem; }
-  .unit.sn-laid .sidenote.sn-restored.mn-l:not(.sn-stacked) { border-left: none; padding-left: 0;
-    border-right: 1px dashed var(--rule); padding-right: 0.4rem; }
 }
 /* Burton's note letters in a small filled red box, the letter in the page colour (owner, 2026-11-19: P2 C) */
 .sidenote:not(.sn-restored) .sn-n { display: inline-block; min-width: 1.15em; padding: 0 0.12em; text-align: center;
@@ -1265,9 +1108,6 @@ header.site .toc-panel > nav { left: 0; right: auto; }
 /* Burton's own rendering, marked in the margin as his notes are (owner, 2026-11-04) */
 @media (min-width: 1100px) {
   .unit.sn-laid .mn-own { border-left: 2px solid var(--accent); padding-left: 0.45rem; }
-  /* in the left margin, on the side facing the text, like his notes (owner, 2026-11-19, with P3 B) */
-  .unit.sn-laid .mn-own.mn-l { border-left: none; padding-left: 0; border-right: 2px solid var(--accent);
-    padding-right: 0.45rem; }
 }
 
 /* ------------------------------------------------------------ the front matter facing Gowland (stage 9) */
@@ -1290,6 +1130,7 @@ main:has(.fp-wide) { max-width: calc(60rem + var(--margin-col) + var(--gap) + 4r
 .fp-wide .fo > p + p { text-indent: 1.4em; }
 @media (max-width: 700px) {
   .mode-gloss .fp-facing.has-notes { grid-template-columns: minmax(0, 1fr); }
+  .mode-gloss .fp-facing.has-notes :is(.ftr-l, .ftr-src) { grid-column: 1; }
   .mode-gloss .fp-facing .fo > p { grid-row: calc(var(--r) * 2 - 1); }
   .mode-gloss .fp-facing .ftr-n { grid-column: 1; grid-row: calc(var(--r) * 2); align-self: end; }
 }
@@ -1315,10 +1156,11 @@ blockquote.ded-tablet { margin: 0; padding: 2.2rem 1.6rem 2rem; border: 3px doub
 .ded-l { display: block; }
 .ded-tr .ftr-src { display: block; margin-top: 0.6rem; }
 @media (max-width: 760px) { .ded-wrap { grid-template-columns: 1fr; gap: 1.5rem; } }
-.ftr-note.ftr-long:not(.open) { max-height: 5.2em; overflow: hidden; position: relative; }
+.ftr-note.ftr-long:not(.open, .fits) { max-height: 5.2em; overflow: hidden; position: relative; }
 .ftr-more { display: none; }
 .ftr-long .ftr-more { display: block; position: absolute; right: 0; bottom: 0; padding: 0 0 0 1.6em; border: none;
   font: inherit; color: var(--accent); cursor: pointer; background: linear-gradient(to right, transparent, var(--paper) 1.4em); }
+.ftr-long.fits .ftr-more { display: none; }
 .ftr-long.open .ftr-more { position: static; padding: 0; background: none; display: inline; }
 
 /* ------------------------------------------------------------ the colour of the Latin, a reading option (round 5, F2) */
@@ -1332,7 +1174,7 @@ blockquote.ded-tablet { margin: 0; padding: 2.2rem 1.6rem 2rem; border: 3px doub
 }
 :root[data-latin="green"][data-theme="dark"] { --la: #8cc9b3; }
 :root[data-latin="custom"][data-theme="dark"] { --la: var(--la-c-dark, #e0c27a); }
-.settings .la-custom { display: inline-flex; gap: 0.4rem; align-items: center; margin-left: 1.4em; font-size: 0.92em; }
+.settings .la-custom { display: inline-flex; gap: 0.8rem; align-items: center; font-size: 0.92em; }
 .settings .la-custom input[type="color"] { width: 2rem; height: 1.4rem; padding: 0; border: 1px solid var(--rule); background: none; }
 
 /* ------------------------------------------------------------ stage 12 (owner, 2026-11-18) */
@@ -1348,6 +1190,16 @@ blockquote.ded-tablet { margin: 0; padding: 2.2rem 1.6rem 2rem; border: 3px doub
 /* the front matter centred, with its own contents at the head of each page */
 .page-front main { max-width: none; }
 .page-front .unit { margin-left: auto !important; margin-right: auto !important; }
+/* with notes in one margin, the page keeps its centre only while they stay clear of the ❧ at the window's edge; then it
+   moves left, and at last narrows (owner, 2026-12-28: notes under the next-page sign could not be clicked) */
+@media (min-width: 1100px) {
+  .page-front:not(.two-side) .unit.sn-laid:has(.sidenote, .mn) {
+    --fw: 34rem; --clear: 1.2rem; --side: calc(var(--margin-col) + var(--gap));
+    width: min(var(--fw), 100% - var(--side) - 2 * var(--clear)); max-width: none;
+    margin-left: max(var(--clear), min((100% - min(var(--fw), 100% - var(--side) - 2 * var(--clear))) / 2,
+      100% - min(var(--fw), 100% - var(--side) - 2 * var(--clear)) - var(--side) - var(--clear))) !important; }
+  .page-front:not(.two-side) .unit.sn-laid:has(.fp-wide):has(.sidenote, .mn) { --fw: 60rem; }
+}
 /* the front matter's contents (round 8, F1; owner, 2026-11-19: A, with B and D to be seen on the real page).
    A (default): a small ruled tablet, one piece a line, a hedera before the one you are on */
 .front-nav { --cur-front: #8a2f1d; margin: 0.4rem auto 1.2rem; text-align: center; }
@@ -1390,14 +1242,11 @@ blockquote.ded-tablet { margin: 0; padding: 2.2rem 1.6rem 2rem; border: 3px doub
 .hsearch input::placeholder { color: var(--muted); font-style: italic; }
 /* the reading options, quieter, with a key */
 .settings { accent-color: var(--accent); }
-.settings fieldset { padding: 0.15rem 0; }
-.settings label:not(.seg-opt):not(.sw-opt) { padding: 0.08rem 0; cursor: pointer; }
-.settings label:not(.seg-opt):not(.sw-opt):hover { color: var(--accent); }
+.settings :is(.opt-ck, .opt-sw):hover .opt-bt { color: var(--accent); }
 .seg-opt:hover > span { color: var(--accent); }
 .seg-opt:has(> input:checked):hover > span { color: var(--paper); }
-.settings legend { color: var(--accent); }
 .settings .reset, .settings-toggle { border-color: transparent; }
-.opt-key { padding: 0.3rem 0; border-top: 1px solid var(--rule); }
+.opt-key { margin-top: 2.2rem; }
 .opt-key .ok-l { list-style: none; margin: 0; padding: 0; }
 .opt-key li { margin: 0.1rem 0; }
 .ok-sw { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; margin-right: 0.4rem; vertical-align: 0; }
@@ -1496,13 +1345,8 @@ body.bar-float header.site .bar-r { position: fixed; top: 0.6rem; right: 1rem; z
   align-items: center; padding: 0.25rem 0.55rem; background: var(--paper); border: 1px solid var(--rule);
   border-radius: 6px; box-shadow: var(--pop-shadow); }
 @media (min-width: 1100px) and (hover: hover) { body.bar-float header.site .bar-r { right: 3.2rem; } } /* clear of ❧ */
-body.bar-float .settings:not(.settings-page) { position: fixed; top: 3.2rem; right: 1rem; z-index: 44;
-  width: min(60rem, calc(100vw - 2rem)); max-height: calc(100vh - 4.2rem); overflow: auto; background: var(--paper);
-  border: 1px solid var(--rule); border-radius: 6px; box-shadow: var(--pop-shadow); }
-@media (min-width: 1100px) and (hover: hover) {
-  body.bar-float .settings:not(.settings-page) { right: 3.2rem; width: min(60rem, calc(100vw - 6.4rem)); } }
 @media print { body.bar-float header.site .bar-r { position: static; box-shadow: none; border: none; } }
-body.bar-float .settings:not(.settings-page) { top: 3.4rem; }
+@media (min-width: 40.01rem) { body.bar-float .settings:not(.settings-page) { top: 3.4rem; } }
 .bar-r .print-toggle[aria-pressed="true"] { color: var(--accent); border-color: var(--rule); }
 
 /* the page's number in the top left (owner, 2026-11-20, to compare): A, in the running head before the contents, in
@@ -1618,15 +1462,6 @@ table.counts.gloss-table td:last-child { text-align: left; font-variant-numeric:
   .unit.sn-laid .mn { font-size: 0.74em; line-height: 1.3; }
 }
 
-/* P3: Option B flush-right text inside left-margin Burton sidenotes (compare with ?p3=left) */
-@media (min-width: 1100px) {
-  :root:not([data-p3="left"]) .unit.sn-laid .sidenote.mn-l:not(.sn-restored) { text-align: right; }
-  :root:not([data-p3="left"]) .unit.sn-laid .sidenote.mn-l:not(.sn-restored) > :is(.sn-tr, .sn-bible) {
-    margin-left: 0; padding-left: 0; border-left: none;
-    margin-right: 0.6rem; padding-right: 0.45rem; border-right: 1px dotted var(--rule);
-  }
-}
-
 /* Authors cited: table first, methodological & provenance note cleanly below */
 .prose.authors { max-width: min(46rem, 100%); }
 .authors-meta { margin-top: 1.8rem; padding-top: 0.9rem; border-top: 1px solid var(--rule); font-size: 0.88em; color: var(--muted); }
@@ -1673,8 +1508,6 @@ body.clean-prose .unit a.nm:hover { text-decoration-color: var(--accent); }
 .unit .mn-ic[data-kind="bible"] > .ic-e::before { content: "§ "; color: var(--k-bible); font-style: normal; }
 @media (min-width: 1100px) {
   .unit.sn-laid .mn-tr { padding-left: 0.45rem; border-left: 1px dotted color-mix(in srgb, var(--tr-ink, var(--rule)) 55%, var(--paper)); }
-  .unit.sn-laid .mn-tr.mn-l { padding-left: 0; border-left: none; padding-right: 0.45rem;
-    border-right: 1px dotted color-mix(in srgb, var(--tr-ink, var(--rule)) 55%, var(--paper)); }
 }
 
 /* AB-8 A: Self-demonstrating About page */
@@ -1743,10 +1576,75 @@ body.clean-prose .unit a.nm:hover { text-decoration-color: var(--accent); }
 
 /* F1 narrow phone fit: keep title ("MELANCHOLY,") and folded synopses cleanly within 390px viewports */
 @media (max-width: 28rem) {
-  .front-side { --fcol: 100%; }
-  .home-page h1.front-title, .front-title { font-size: clamp(1.15rem, 4.6vw, 1.45rem); letter-spacing: 0.08em; }
+  .home-page h1.front-title, .front-title { font-size: 7.4vw; letter-spacing: 0.08em; }
   .syn-part.syn-shut > .syn-nb > .syn-hd { width: min(12.6em, calc(100% - 5.2em)); padding-left: 1.3em; }
   .syn-shut > .syn-nb > .syn-kw { min-width: 4.4em; }
   .syn-shut > .syn-nb > .syn-kw > .syn-brace { width: 4.2em; }
   .syn-part.syn-shut > .syn-nb > .syn-hd > .syn-all { left: min(calc(15.8em / 0.95), calc(100% - 1.3em)); }
 }
+
+/* ------------------------------------------------------------ narrow screens (owner, 2026-12-28) */
+/* one panel at the foot of the screen for whatever is on the words tapped; Burton's own notes open in the same place */
+.note-sheet:popover-open, .sidenote[popover]:popover-open, .mn[popover]:popover-open {
+  position: fixed; inset: auto 0 0 0; width: auto; max-width: 36rem; max-height: 55vh; margin: 0 auto; overflow: auto;
+  overscroll-behavior: contain; box-sizing: border-box;
+  padding: 1.6rem 1.3rem calc(1.3rem + env(safe-area-inset-bottom)); color: var(--ink); background: var(--pop-bg);
+  border: 1px solid var(--rule); border-bottom: 0; border-radius: 14px 14px 0 0;
+  box-shadow: 0 -8px 30px rgb(40 30 10 / 0.18); font-size: 1rem; line-height: 1.42; text-align: left; hyphens: manual; }
+.note-sheet:focus { outline: none; }
+.note-sheet::before, .sidenote[popover]:popover-open::before, .mn[popover]:popover-open::before { content: "";
+  position: absolute; top: 0.6rem; left: 50%; width: 2.4rem; height: 4px; margin-left: -1.2rem; border-radius: 2px;
+  background: var(--rule); }
+.note-sheet > .mn, .note-sheet > .sidenote { display: block; position: static; width: auto; margin: 0; padding: 0;
+  border: 0; background: none; font-size: 1em; line-height: inherit; }
+.note-sheet > .mn:not(:first-child, .sh-o + .mn), .note-sheet > .sidenote:not(:first-child) { margin-top: 0.8rem;
+  padding-top: 0.7rem; border-top: 1px solid var(--rule); }
+.sh-o { margin: 0 0 0.3rem; font-style: italic; white-space: pre-line; color: var(--la); max-height: 5.7em; overflow: auto; }
+.sh-o[lang="grc"] { color: var(--grc); font-style: normal; } .sh-o[lang="enm"] { color: var(--enm); }
+.sh-o:is([lang="it"], [lang="fr"], [lang="es"], [lang="de"], [lang="nl"]) { color: var(--modern); }
+.note-sheet .mn-v { font-size: 1.14em; line-height: 1.38; }
+.note-sheet .mn-v .mn-tx, .note-sheet > .mn-own { color: var(--ink); }
+.sh-s { display: block; margin-top: 0.55rem; font-size: 0.9em; color: var(--muted); }
+.sh-s .prov { font-size: 1em; }
+.note-sheet .mn-more { margin-top: 0; }
+.note-sheet .mn-more, .note-sheet .mn-more > summary { display: block; float: none; width: auto; margin-left: 0; }
+.note-sheet .mn-more > summary { width: fit-content; min-height: 1.6em; font-size: 0.9em; white-space: nowrap; color: var(--muted); }
+@media (max-width: 1099px) {
+  /* the panel is in place of the box that hung from the words */
+  .sheet-open.mode-gloss .unit .fp > .ft { display: none; }
+}
+@media (max-width: 1099px) and (hover: none) {
+  .mode-gloss .unit .fp.has-card:is(:hover, :focus-within, .pinned) > .ft { display: none; }
+}
+@media (max-width: 40rem) {
+  /* a narrow column: even word spaces, verse near the edge, its words never broken */
+  .unit p { text-align: left; }
+  .unit p.center_content, .unit p[class^="ded"], .unit p[class*=" ded"], .unit .ded-tablet p { text-align: center; }
+  blockquote.bq { margin-left: 0.4rem; }
+  .lg .l:not(.verse_R, .verse_R1) { padding-left: 1.6em; text-indent: -1.1em; }
+  .lg .l, .lg .l * { hyphens: none; -webkit-hyphens: none; }
+  .bar-r { transition: opacity 0.15s; }
+  body.bar-float:not(.bar-up) header.site .bar-r:not(:focus-within, :has([aria-expanded="true"])) { opacity: 0;
+    pointer-events: none; }
+}
+
+/* ------------------------------------------------------------ Sources, Glossary, Partitions (owner, 2026-12-28) */
+/* every page that is not Burton's text has its title as the book's own headings are */
+.prose > h1 { margin: 2.2rem 0 0.4rem; font-size: 1.9em; font-weight: 400; text-align: center;
+  font-variant-caps: all-small-caps; letter-spacing: 0.08em; }
+.prose:is(.authors, .glossary) table.counts { width: 100%; }
+.prose:is(.authors, .glossary) th { font-weight: 400; font-variant-caps: all-small-caps; letter-spacing: 0.06em; font-size: 1.1em;
+  color: var(--accent); }
+.prose:is(.authors, .glossary) td { vertical-align: baseline; }
+.prose.authors td a { text-decoration-color: var(--rule); }
+.page-lead { margin: 0 auto 1.4rem !important; max-width: 34em; text-align: center; color: var(--muted); font-style: italic; }
+.gloss-jump { text-align: center; }
+.landing.synopsis > .toc-sec { max-width: var(--measure); margin: 0 auto; }
+.landing.synopsis > .syn-note { text-align: center; }
+.landing.synopsis > .syn-note ~ .syn-tools:not([hidden]) { justify-content: center; margin-bottom: 1.2rem; }
+.prose.glossary { max-width: min(46rem, 100%); }
+.author-index th:last-child { text-align: right; }
+@media (max-width: 40rem) { .landing-title, .prose > h1 { font-size: 1.6em; line-height: 1.2; } }
+.praise { list-style: none; margin: 0 0 1rem; padding: 0; }
+.praise li { margin: 0.45rem 0; }
+.praise cite { color: var(--muted); font-style: normal; }

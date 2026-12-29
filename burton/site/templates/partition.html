@@ -1,18 +1,26 @@
 {% extends "base.html" %}
 {% block main %}
-<article class="landing">
+<article class="landing{% if tree %} synopsis{% endif %}">
   <h1 class="landing-title">{{ page.title }}</h1>
   {% if subtitle %}<p class="landing-sub">{{ subtitle }}</p>{% endif %}
+  {% if tree %}
+  <p class="note syn-note">Burton’s synopsis of this Partition. The numbered boxes lead into the book, and a brace folds when clicked. <a href="synopsis/">The printed sheets</a> <span class="prov" role="img" tabindex="0" aria-label="{{ label }}" title="{{ label }}"></span></p>
+  <div class="syn-tools" hidden>
+    <button type="button" data-syn="open">Open all</button>
+    <button type="button" data-syn="close">Fold to the first brace</button>
+  </div>
+  {{ tree }}
+  {% else %}
   <section aria-labelledby="synopsis-h">
     <h2 id="synopsis-h">Synopsis</h2>
-    <p class="note">Burton’s synopsis, in {{ sheets|length }} printed sheets.{% if synopsis %} <a href="{{ root }}{{ synopsis.href }}">Read it as a linked tree</a>, every head leading into the book.{% endif %}</p>
     <div class="sheets">
     {% for src, alt, w, h in sheets %}
       <figure class="sheet"><a href="{{ src }}"><img src="{{ src }}" alt="{{ alt }}" width="{{ w }}" height="{{ h }}" loading="lazy" decoding="async"></a></figure>
     {% endfor %}
     </div>
   </section>
-  <section aria-labelledby="contents-h">
+  {% endif %}
+  <section class="toc-sec" aria-labelledby="contents-h">
     <h2 id="contents-h">Contents</h2>
     <nav aria-labelledby="contents-h" class="toc-main">{{ contents }}</nav>
   </section>

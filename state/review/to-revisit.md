@@ -5,5 +5,5 @@ built. Remove an entry only when the owner has revisited it.
 
 | Decision | Chosen | Date | Where |
 |---|---|---|---|
-| P3 (round 7): the rubric rule on one of Burton's notes in the left margin | B, on the side facing the text (right in the left margin, left in the right) — **updated 2026-11-26: flush-right text inside `.sidenote.mn-l` (`?p3=left` compares)** | 2026-11-19 | `edition.css`, `.sidenote.mn-l` |
+| P3 (round 7): the rubric rule on one of Burton's notes in the left margin | B, on the side facing the text (right in the left margin, left in the right) — **updated 2026-11-26: flush-right text inside `.sidenote.mn-l` (`?p3=left` compares)** — **settled 2026-12-29: his notes are always in the right margin, so the left-margin form is gone** | 2026-11-19 | `edition.css`, `.sidenote.mn-l` |
 | H (round 8) / AB-7 (round 10): how a folded brace of the synopses opens on rest | B: Single-Brace Dwell (No Cascade) — **updated 2026-11-26 (`T_OPEN` 600 ms opens 1 level only, no cascade; unsure, will revisit)** | 2026-11-26 | `edition.js` |

@@ -108,7 +108,8 @@ class Book:
                 pg = Page(u, "back", "Index" if u == "table" else BACK[u][1], f"{u}/")
                 self.back.append(pg)
                 self._add(pg)
-        self.extra = [Page("about", "about", "About", "about/"),
+        self.extra = [Page("contents", "contents", "Contents", "contents/"),
+                      Page("about", "about", "About", "about/"),
                       Page("glossary", "glossary", "Glossary", "glossary/"),
                       Page("settings", "settings", "Reading options", "settings/"),
                       Page("authors", "authors", "Sources", "authors/"),
@@ -154,9 +155,9 @@ class Book:
             p = int(pg.key[1])
             return [(partition_label(p), f"p{p}/"), (SYNOPSIS[p - 1], None)]
         if pg.kind == "front":
-            return [("Front matter", "#toc-front"), (pg.title, None)]
+            return [("Front matter", "contents/#toc-front"), (pg.title, None)]
         if pg.kind == "back":
-            return [("Back matter", "#toc-back"), (pg.title, None)]
+            return [("Back matter", "contents/#toc-back"), (pg.title, None)]
         return [(pg.title, None)]
 
     def partition_of(self, key: str) -> Page | None:
