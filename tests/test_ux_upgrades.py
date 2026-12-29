@@ -179,8 +179,9 @@ def test_r10_ab_picks_templates_and_glossary_chips():
     for gone in ("Florilegium", "fi-part", "front-syn", "fb-q"):
         assert gone not in home_tpl
     for link in ('href="contents/"', 'href="contents/#synopses"', 'href="contents/#passages"', 'href="about/"',
-                 'class="front-leaves"'):
+                 ):
         assert link in home_tpl
+    assert "You begin at Burton" not in home_tpl  # owner, 2026-12-29: "I don't think it works"
     contents_tpl = (tpls / "contents.html").read_text(encoding="utf-8")
     # the book itself first (owner, 2026-12-29); the saved-place ribbon looks for .contents-all > nav
     assert contents_tpl.index('id="whole"') < contents_tpl.index('id="passages"') < contents_tpl.index('id="synopses"')

@@ -51,7 +51,7 @@
 <section class="opt-panel" id="op-margins"{% if key != "settings" %} role="tabpanel" aria-labelledby="ot-margins"{% else %} aria-labelledby="oh-margins"{% endif %}>
   {% if key == "settings" %}<h2 id="oh-margins">Margins</h2>{% endif %}
     {% import "views.html" as views %}<p class="opt-bare-note">The page is showing as printed, with Burton’s own notes only. {% if key != "settings" %}<button type="button" class="link-btn open-views">Choose another view</button> to use these.{% else %}Choose another view to use these.{% endif %}</p>
-    <p class="opt-quiet-note">In the {{ views.VIEWS[1][1] }} view, most of these wait behind a click.</p>
+    <p class="opt-quiet-note">In the {{ views.VIEWS[1][1] }} view, most of these wait behind a click, and nothing a language model wrote is shown, except a translation where no person has made one.</p>
     <label class="opt-sw"><span class="opt-mb opt-mb-a" aria-hidden="true">a</span> <span class="opt-bt">Burton’s notes<small>what he printed in the margin</small></span> <input type="checkbox" role="switch" name="nBurton"></label>
     <label class="opt-sw"><span class="opt-mb opt-mb-tr" aria-hidden="true">tr</span> <span class="opt-bt">Translations<small>of the Latin, Greek and the rest</small></span> <input type="checkbox" role="switch" name="nTrans"></label>
     <label class="opt-sw"><span class="opt-mb opt-mb-o" aria-hidden="true">Au.</span> <span class="opt-bt">Author trans.<small>where Burton’s own English gives the sense</small></span> <input type="checkbox" role="switch" name="nOwn"></label>

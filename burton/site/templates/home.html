@@ -14,11 +14,10 @@
     <p class="front-what">What it is. With all the Kinds, Causes, Symptoms, Prognostics, and several Cures of it.</p>
     <p class="front-by">By Democritus Junior.</p>
     <p class="front-intro">In 1621, an Oxford scholar calling himself Democritus Junior set out to anatomize sadness, and ended up writing about everything: love, stars, diet, ghosts, and the cure of sorrow. In the four centuries since, Robert Burton’s book has been an obsession of writers from Samuel Johnson to Jorge Luis Borges. This site sets thousands of notes and translations beside his text.</p>
-    {# the way in opens at Burton's preface, with the leaves printed around it always a click away (owner, 2026-12-29) #}
+    {# the way in opens at Burton's preface (owner, 2026-12-29) #}
     {% if enter %}
     <p class="front-enter"><a class="enter enter-first" href="{{ enter.href }}">Enter, gentle Reader <span aria-hidden="true">☞</span></a><a class="enter enter-cont" href="{{ enter.href }}" hidden>Continue <span aria-hidden="true">☞</span></a></p>
     {% endif %}
-    {% if leaves %}<nav class="front-leaves" aria-label="The leaves around the preface"><span>You begin at Burton’s preface. Around it he set</span> {% for l in leaves %}<a href="{{ l.href }}" title="{{ l.title }}">{{ l.short }}</a>{% if not loop.last %}<span>{{ " and " if loop.revindex == 2 else ", " }}</span>{% endif %}{% endfor %}<span>.</span></nav>{% endif %}
     {# the panels' stanzas from the Argument (owner, 2026-11-21: the last pointed at stays; Democritus Abderites first) #}
     {% if stanzas %}<div class="front-stanza" aria-live="polite"{% if argument %} aria-label="From {{ argument.title }}"{% endif %}>{{ stanzas }}</div>{% endif %}
     <div class="front-foot">

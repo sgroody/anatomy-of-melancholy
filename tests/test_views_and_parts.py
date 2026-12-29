@@ -64,3 +64,20 @@ def test_contents_lists_every_chapter_once_and_keeps_the_old_addresses():
             assert f'<details class="ct-sec" id="toc-{sec.key}">' in html
             assert all(f'id="toc-{m.key}"' in html for m in sec.children)
     assert 'id="toc-front"' in html and 'id="toc-back"' in html
+
+
+def test_the_quiet_view_shows_nothing_a_model_wrote():
+    """Every ◇ in a chapter stands in something the quiet view leaves out, or on a translation (owner, 2026-12-29)."""
+    js = (SITE / "static" / "edition.js").read_text(encoding="utf-8")
+    left_out = re.search(r'sign\.closest\("([^"]+)"\)\?\.classList\.add\("by-model"\)', js).group(1).split(", ")
+    css = (SITE / "static" / "edition.css").read_text(encoding="utf-8")
+    assert ".quiet .by-model:not(.cx) { display: none !important; }" in css
+    for kind in (".mn-gl", ".mn-ic", ".mn-note", ".mn-alt", ".mn-lit", ".sn-tr", ".cx"):
+        assert kind in left_out
+
+
+def test_about_names_each_kind_of_note_in_its_colour():
+    about = (SITE / "templates" / "about.html").read_text(encoding="utf-8")
+    for name, var in (("Gloss", "--k-gloss"), ("Explanation", "--k-expl"), ("Source", "--k-cite"),
+                      ("Reference", "--k-cite"), ("Bible verse", "--k-bible"), ("Translation", "--la")):
+        assert re.search(rf'kind\("\w+", "{name}", "{var}"\)', about), name

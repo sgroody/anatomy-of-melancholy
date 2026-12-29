@@ -23,7 +23,9 @@
     <li><span class="ok-ul">Name</span> point for who; click on a page for <b>Side Peek</b></li>
     <li><span class="fk-term">term</span> click dotted terms inside notes for humoral/apothecary definitions</li>
     <li><span class="ok-k">¶</span> at a paragraph’s edge: copy a citation link</li>
-    <li><i style="color:var(--k-gloss)">word</i> obsolete-word glosses{% if profile == "private" %}; <i style="color:var(--k-expl)">note</i> <i style="color:var(--k-cite)">source</i> Gowland’s notes{% endif %}</li>
+    <li><i style="color:var(--k-gloss)">gloss</i> what an old word means</li>
+    {% if profile == "private" %}<li><i style="color:var(--k-expl)">explanation</i> who or what is meant</li>
+    <li><i style="color:var(--k-cite)">source</i> where a story or phrase comes from</li>{% endif %}
   </ul></div>
   <div class="ok-g"><p class="ok-t">Who made it</p>
   <ul class="ok-l">

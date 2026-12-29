@@ -151,7 +151,8 @@ function apply() {
 // the interlinear and English modes show the first. Without this script the build's default order stands.
 let appliedOrder = "default";
 function orderVersions() {
-  const target = settings.order || "default";
+  // in the quiet view a model's translation never stands before a person's (owner, 2026-12-29)
+  const target = settings.view === "quiet" && settings.order === "machine" ? "default" : settings.order || "default";
   if (target === appliedOrder) {
     if (!applyDone) {
       for (const vs of document.querySelectorAll(".ft-vs")) {
@@ -1021,6 +1022,7 @@ let hot = [], pinned = null, card = null, cardFor = null; // card: the quiet vie
 function light(items) {
   if (card && !items) return; // the words stay lit while their card is open
   items = [items].flat().filter(Boolean);
+  if (body.classList.contains("quiet")) items = items.filter((n) => !n.classList.contains("by-model"));
   article.classList.toggle("q-can", body.classList.contains("quiet") && items.some((n) => n.classList.contains("mn-q")));
   if (items.length === hot.length && items.every((x, i) => x === hot[i])) return;
   hot.forEach((x) => x.classList.remove("hot"));
@@ -1758,25 +1760,40 @@ document.addEventListener("keydown", openName);
 // Beside the text only Burton's own notes, and a translation where he gives no English or only part of it. The other
 // notes are one faint mark on their words, always the same, and a click brings everything about those words in one card.
 //   Every name keeps its card, but only its first mention on the page is marked. A passage Burton translates himself in
-//   full is not marked: the page already says what it means. Nor are the extra glosses of old words, unless they are
-//   switched on; a click on such a word still answers.
+//   full is not marked: the page already says what it means.
+//   Nothing a model wrote is shown here (owner, 2026-12-29: "in read mode there shouldn't be any machine generated
+//   notes"): its notes, glosses, references, identifications and second translations are left out, found by the ◇ each
+//   one carries. One thing stays, behind a click and with its ◇: a translation where no person has made one.
 const noteIn = (n) => n.closest(".sidenote, .mn");
+const byModel = (n) => n.classList.contains("by-model");
+for (const sign of article?.querySelectorAll(".prov") || []) {
+  sign.closest(".mn-gl, .mn-ic, .mn-note, .mn-alt, .mn-lit, .ft-lit, .sn-tr, .cx, .kjv, .ft-note")?.classList.add("by-model");
+}
+// a model's word on where a passage comes from has no ◇ of its own: it stands under the translation that has
+article?.querySelectorAll(".mn-alt:not([data-src]), .ft-machine > :is(.ft-src, .ft-note)").forEach((n) => n.classList.add("by-model"));
+article?.querySelectorAll(".mn-more").forEach((d) => {
+  if (![...d.querySelectorAll(".mn-alt")].some((n) => !byModel(n))) d.classList.add("by-model");
+});
+// Latin in Burton's own notes that only a model has translated: its English waits behind the Latin
+article?.querySelectorAll(".sn-tr.by-model[data-src=machine]").forEach((t) => {
+  t.closest(".sidenote").querySelectorAll(".fo[lang]").forEach((f) => f.classList.add("q-la"));
+});
 for (const [, n] of markerPairs) {
   if (!n.classList.contains("mn")) continue;
   const fp = n.classList.contains("mn-tr") ? passages.get(n.id.replace(/^mt-/, "")) : null;
-  if (fp && !fp.matches(".st-full, .st-paraphrase")) fp.classList.add("fp-in");
+  const machine = n.querySelector(":scope > .mn-v")?.dataset.src === "machine";
+  if (fp && !machine && !fp.matches(".st-full, .st-paraphrase")) fp.classList.add("fp-in");
   else n.classList.add("mn-q");
 }
 const inQuiet = () => body.classList.contains("quiet");
-const quietItems = markerPairs.map(([, n]) => n).filter((n) => n.classList.contains("mn-q"));
+const quietItems = markerPairs.map(([, n]) => n).filter((n) => n.classList.contains("mn-q") && !byModel(n));
 const switchedOn = (n) => !body.classList.contains(`no-${noteSource(n)}`);
-const extraGloss = (n) => n.classList.contains("mn-gl") && !body.classList.contains("show-glosses");
-const wanted = (n) => switchedOn(n) && (n.classList.contains("mn-q") || !isWide()); // the margin is not said twice
+const wanted = (n) => switchedOn(n) && !byModel(n) && (n.classList.contains("mn-q") || !isWide()); // the margin is not said twice
 const firstNames = (() => {
   const seen = new Set(), out = [];
   for (const a of article?.querySelectorAll("a.nm") || []) {
     const k = a.dataset.author ? `a:${a.dataset.author}` : `n:${a.dataset.name}`;
-    if (seen.has(k) || noteIn(a)) continue;
+    if (seen.has(k) || noteIn(a) || a.classList.contains("nm-x")) continue; // (nm-x: identified by a model alone)
     seen.add(k);
     out.push(a);
   }
@@ -1837,7 +1854,7 @@ function drawMarks() {
   marksFor = now;
   const ranges = firstNames.map((a) => { const r = document.createRange(); r.selectNodeContents(a); return r; });
   for (const n of quietItems) {
-    if (switchedOn(n) && !extraGloss(n) && !n.classList.contains("mn-own")) ranges.push(...marked(n));
+    if (switchedOn(n) && !n.classList.contains("mn-own")) ranges.push(...marked(n));
   }
   if (!isWide()) for (const [, n] of markerPairs) if (n.matches(".mn-tr:not(.mn-q)") && switchedOn(n)) ranges.push(...marked(n));
   CSS.highlights.set("quiet-marks", new Highlight(...ranges));
@@ -1846,11 +1863,15 @@ function drawMarks() {
 // The marked words can be reached with Tab too: a name or a foreign passage already can, and the other notes' anchors
 // become buttons while the page is quiet.
 function stopsForKeys(on) {
+  for (const a of article.querySelectorAll("a.nm-x")) { // a name only a model identified has nothing to open here
+    if (on && !itemsOver(a).length) { a.tabIndex = -1; a.removeAttribute("role"); }
+    else { a.tabIndex = 0; a.setAttribute("role", "button"); }
+  }
   for (const n of quietItems) {
     const m = markerByNote.get(n);
     // (a note that begins inside a name comes up with the name: Enter there shows every note on its words)
     if (m.dataset.fo || !m.matches(".mref") || m.parentElement.closest("a, button")) continue;
-    if (on && switchedOn(n) && !extraGloss(n) && marked(n).length) {
+    if (on && switchedOn(n) && marked(n).length) {
       m.tabIndex = 0;
       m.setAttribute("role", "button");
       m.removeAttribute("aria-hidden");
@@ -1872,15 +1893,16 @@ function closeCard(refocus) {
   if (refocus) back?.focus?.({ preventScroll: true });
 }
 async function showCard({ items = [], name = null, extra = [], rect, from = null }) {
-  // who someone is, once: Gowland's identification if there is one, else the edition's
+  // who someone is: Gowland's identification if there is one. The edition's own entries were drafted by a model, so of
+  // them the card keeps the name, the dates and the way to Burton's citations.
   const known = name && items.some((n) => n.dataset.kind === "identity");
   let who = null;
-  if (name && !(known && name.classList.contains("nm-x"))) {
+  if (name && !name.classList.contains("nm-x")) {
     const found = await windowFor(name);
     if (found) {
       who = el("div", "q-who");
       who.append(found);
-      if (known) who.querySelectorAll(".pw-t, .pw-h").forEach((x) => x.remove());
+      who.querySelectorAll(known ? ".pw-t, .pw-h" : ".pw-t").forEach((x) => x.remove());
     }
   }
   const notes = items.flatMap((n) => {
@@ -1939,6 +1961,14 @@ function wordsAt(ev) {
   }
   return found.sort((a, b) => a.size - b.size);
 }
+function latinCard(latin) { // Latin in one of Burton's notes that only a model has translated
+  const lines = [...latin.closest(".sidenote").querySelectorAll(".sn-tr.by-model[data-src=machine]")].map((s) => {
+    const c = s.cloneNode(true);
+    c.classList.remove("by-model");
+    return c;
+  });
+  showCard({ extra: lines, rect: latin.getBoundingClientRect(), from: latin });
+}
 function itemsOver(e) { // the notes on any of an element's words
   const r = document.createRange();
   r.selectNodeContents(e);
@@ -1967,6 +1997,12 @@ if (article) {
       showCard({ extra: [el("p", "pw-h", ref), c], rect: t.getBoundingClientRect() });
       return;
     }
+    const latin = !name && t.closest(".fo.q-la");
+    if (latin && switchedOnTr()) {
+      stop();
+      latinCard(latin);
+      return;
+    }
     if (!name && (noteIn(t) || t.closest("a, button, summary, .prov"))) { closeCard(false); return; }
     if (getSelection().toString()) return;
     const key = ev.detail === 0; // Enter on a name, not a click at a point
@@ -1980,6 +2016,7 @@ if (article) {
   article.addEventListener("keydown", (ev) => {
     if (!inQuiet() || (ev.key !== "Enter" && ev.key !== " ") || !ev.target.matches(".mref[role], .fo")) return;
     const m = ev.target.matches(".mref") ? ev.target : null;
+    if (!m && ev.target.matches(".q-la") && switchedOnTr()) { ev.preventDefault(); ev.stopPropagation(); latinCard(ev.target); return; }
     if (!m && noteIn(ev.target)) return;
     const items = m ? [noteOf(m)] : itemsOver(ev.target);
     if (!items.length) return;
@@ -1994,6 +2031,7 @@ if (article) {
   }, true);
   window.addEventListener("resize", () => closeCard(false));
 }
+function switchedOnTr() { return !body.classList.contains("no-trans"); }
 function switchedOnKjv() { return !body.classList.contains("no-kjv"); }
 
 // ---------------------------------------------------------------- the front page (stage 4)

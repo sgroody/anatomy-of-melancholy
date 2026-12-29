@@ -99,6 +99,75 @@ def options_sample() -> Markup:
     return Markup(html_)
 
 
+# One real note of each kind, for About: (chapter, the note's id). Ids are permanent, but a Webster gloss's
+# is not: the public build's is found by its word.
+KIND_NOTES = {
+    "burton": ("1.2.4.7", "1.2.4.7-n3"), "trans": ("3.2.3.1", "mt-3.2.3.1-f116"), "own": ("3.2.3.1", "mt-3.2.3.1-f135"),
+    "gloss": ("2.3.2.1", "gw-chl2_en_5-0"), "expl": ("2.2.6.4", "gw-chj2_en_64-0"),
+    "source": ("1.2.4.7", "gw-chf1_en_128-1"),
+    "cites": ("2.2.3.1", "ic-2.2.3.1-p1-ic4534"), "bible": ("3.2.3.1", "ic-3.2.3.1-p12-ic25"),
+}
+
+
+def note_kinds(pages: dict[str, str], profile: str) -> dict[str, Markup]:
+    """The notes of KIND_NOTES as the built pages show them, each with the words it is on. Gowland's are read from the
+    page and marked as his, in the private build only; the public build shows another's, or no example."""
+    from lxml import html as lh
+
+    from .render import src_mark
+
+    def plain(x) -> str:
+        return re.sub(r"\s+", " ", x.text_content().replace("\u00ad", "")).strip()
+
+    trees: dict[str, object] = {}
+    out = {}
+    for kind, (unit, nid) in KIND_NOTES.items():
+        if (profile == "public" and kind in ("expl", "source")) or f"{unit}/index.html" not in pages:
+            continue  # (a build of a few chapters has no example from the others)
+        if unit not in trees:
+            trees[unit] = lh.fromstring(pages[f"{unit}/index.html"])
+        tree = trees[unit]
+        found = tree.xpath("//*[@id=$i]", i=nid)
+        if kind == "gloss" and profile == "public":
+            found = [n for n in tree.xpath('//span[contains(@class,"mn-gl")]') if n.findtext("i") == "dizzard"]
+        if not found:
+            raise SystemExit(f"About: the example of {kind} ({nid}) is no longer in {unit}")
+        n = found[0]
+        words = n.xpath('./*[@class="mn-lem"] | ./i')
+        if kind in ("trans", "own"):
+            words = tree.xpath('//*[@data-fid=$f]//*[contains(concat(" ", @class, " "), " fo ")]',
+                               f=nid.removeprefix("mt-"))
+        elif kind == "burton":
+            words = n.xpath('.//*[@class="cx-b"]')
+        lem = plain(words[0]) if words and kind not in ("cites", "bible") else ""
+        signs = "".join(lh.tostring(s, encoding="unicode", with_tail=False)
+                        for s in n.xpath('.//*[contains(@class,"src-m") or @class="prov"][not(ancestor::details)]'))
+        for x in n.xpath('.//*[contains(@class,"mn-k") or contains(@class,"sn-k") or contains(@class,"-src") or '
+                         'contains(@class,"src-m") or @class="prov" or @class="cx-b" or @class="nref" or '
+                         '@class="sn-n" or @class="kjv-more"] | .//details'):
+            x.drop_tree()
+        for x in words if kind in ("gloss", "expl", "source") else []:
+            x.drop_tree()
+        said = plain(n).strip(" —")
+        if kind == "bible":  # the reference, then the verse
+            verse = n.xpath('string(.//*[@class="kjv-t"])').strip()
+            said = said.replace(verse, "").strip() + ": " + verse
+        said = esc(said)
+        if lem:
+            said = f'<i class="ab-lem">{esc(lem)}</i> — {said}'
+        elif kind in ("cites", "bible"):
+            said = f'<span class="ab-lem">§</span> {said}'
+        his = n.get("data-resp") == "gowland" or n.xpath('.//*[@data-resp="gowland"]')
+        resp = ' data-resp="gowland"' if his else ""
+        if his and "src-g" not in signs:  # the margins leave his notes unsigned; here they stand among others'
+            signs = src_mark("gowland")
+        if his and profile == "public":
+            raise SystemExit(f"About: the example of {kind} is Gowland’s")
+        mark = f' <span class="mn-src">{signs}</span>' if signs else ""
+        out[kind] = Markup(f'<span class="ab-x ab-x-{kind}"{resp}>{said}{mark}</span>')
+    return out
+
+
 def env() -> Environment:
     e = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=select_autoescape(["html"]),
                     keep_trailing_newline=True, trim_blocks=True, lstrip_blocks=True)
@@ -500,6 +569,7 @@ def build(units: list[str] | None, *, profile: str) -> dict:
     page("about", "about/index.html", "about.html", page=book.pages["about"], crumbs=[("About", None)],
          title="About", description="How to read this edition, where each part comes from, and its rights",
          labels=machine_labels(), source_hash=source_hash(), n_units=len(book.units), gloss_model=gloss_model(),
+         kinds=note_kinds(pages, profile),
          built=date.today().isoformat())
     page("settings", "settings/index.html", "settings.html", page=book.pages["settings"],
          crumbs=[("Reading options", None)], title="Reading options",
@@ -574,8 +644,6 @@ def build(units: list[str] | None, *, profile: str) -> dict:
         toc=Markup(""), frontispiece=front, front_map=front_map,
         argument=book.pages.get("argument"), stanzas=stanzas,
         enter=book.pages.get("djr") or next(iter(book.front), None),
-        leaves=[{"href": pg.href, "title": pg.title, "short": LEAVES[pg.key][0]} for pg in book.front
-                if pg.key in LEAVES and pg.key != "djr"],
         synopses=synopses, florilegium=bool(flor), has_sortes=bool(s_pool),
         title="The Anatomy of Melancholy",
         description="A reading edition of Robert Burton’s Anatomy of Melancholy")

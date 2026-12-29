@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% import "views.html" as views %}
 {% block main %}
-{# About (rewritten 2026-12-29): what the book is, the three views, what stands beside the text and who made it, and the
-   rights. The full key to the signs is on the reading-options page; the build's own ledger is folded at the foot. #}
+{# About (rewritten 2026-12-29): what the book is, the three views, each kind of note in its own
+   colour with an example taken from the built pages (note_kinds in build.py), who made each part, and the rights. The full key to the signs is on the reading-options page; the build's own ledger is folded at the foot. #}
 <article class="prose guide about-page">
   <h1>About</h1>
   <p class="guide-lead">Robert Burton’s <cite>The Anatomy of Melancholy</cite> first appeared in 1621, and he went on adding to it for the rest of his life. The text here is the sixth edition, of 1651, as edited by Angus Gowland for Penguin Classics (2021), who modernized the spelling and left out some of Burton’s sidenotes.{% if profile == "public" %} Gowland’s own notes and translations are not included.{% endif %}</p>
@@ -13,15 +13,30 @@
   </ul>
   <p>Every chapter opens in <i>{{ views.VIEWS[0][1] }}</i>. To change it, press <span class="ab-sign">{{ views.sign() }}</span> at the top of the page. Your choice is remembered. <a href="{{ root }}settings/">Reading options</a> switches each kind of note on or off, and sets the type.</p>
 
-  <h2>What stands beside the text</h2>
-  <dl class="ab-signs">
-    <dt><span class="ok-box">a</span></dt><dd><b>Burton’s own notes</b>, on the right, with his shortened references written out.</dd>
-    <dt><i style="color:var(--la)">Latin</i></dt><dd><b>Translations</b>, in the colour of the language they come from: <span style="color:var(--la)">Latin</span>, <span style="color:var(--grc)">Greek</span>, <span style="color:var(--enm)">Middle English</span>, <span style="color:var(--modern)">other modern languages</span>. <span class="g-k">Author trans.</span> means Burton gives the sense himself, in the line.</dd>
-    {% if profile == "private" %}<dt><i style="color:var(--k-expl)">note</i></dt><dd><b>Gowland’s notes</b> on people, places, allusions and old words.</dd>{% endif %}
-    <dt><span style="color:var(--k-cite)">§</span></dt><dd><b>References in Burton’s sentences</b>, written out. Bible verses are given in the King James version.</dd>
-    <dt><span class="ok-ul">Galen</span></dt><dd><b>Names</b>. Point at one to see who it is; click for everywhere Burton cites that author.</dd>
+  <h2>The notes, and their colours</h2>
+  <p>Each kind of note has a colour, and the words it explains are lit when you point at it.{% if profile == "private" %} The examples are from the book.{% endif %}</p>
+  {% macro kind(key, name, var) %}<dt><span class="ab-sw" style="background:var({{ var }})" aria-hidden="true"></span><span style="color:var({{ var }})">{{ name }}</span></dt>{% endmacro %}
+  <dl class="ab-kinds">
+    {{ kind("burton", "Burton’s note", "--accent") }}
+    <dd>What he printed in the margin himself, always on the right. His shortened references are written out.{{ kinds.burton }}</dd>
+    {{ kind("trans", "Translation", "--la") }}
+    <dd>In the colour of the language it comes from: <span style="color:var(--la)">Latin</span>, <span style="color:var(--grc)">Greek</span>, <span style="color:var(--enm)">Middle English</span>, <span style="color:var(--modern)">Italian, French and the rest</span>.{{ kinds.trans }}</dd>
+    {{ kind("own", "Author trans.", "--la") }}
+    <dd>Burton’s own English for the Latin, which he often gives in the next breath.{{ kinds.own }}</dd>
+    {{ kind("gloss", "Gloss", "--k-gloss") }}
+    <dd>What an old word means.{{ kinds.gloss }}</dd>
+    {% if profile == "private" %}{{ kind("expl", "Explanation", "--k-expl") }}
+    <dd>Who a person was, what a thing or a place is, what Burton is hinting at.{{ kinds.expl }}</dd>
+    {{ kind("source", "Source", "--k-cite") }}
+    <dd>Where a story or a phrase comes from, when Burton doesn’t say.{{ kinds.source }}</dd>{% endif %}
+    {{ kind("cites", "Reference", "--k-cite") }}
+    <dd>An author or a book Burton names in his own sentence, written out. It begins with §.{{ kinds.cites }}</dd>
+    {{ kind("bible", "Bible verse", "--k-bible") }}
+    <dd>The verse he refers to, from the King James version. Also marked §.{{ kinds.bible }}</dd>
+    <dt><span class="ab-sw ab-deg" aria-hidden="true">°</span>Lost sidenote</dt>
+    <dd>One of Burton’s that Gowland’s edition leaves out. These are off until you switch them on.</dd>
   </dl>
-  <p>The <a href="{{ root }}settings/#key">full key</a> has the rest of the signs.</p>
+  <p>A <span class="ok-ul">name</span> with a line under it is an author Burton cites. Point at it to see who that is, and click for every place he cites them. The <a href="{{ root }}settings/#key">full key</a> has the rest of the signs.</p>
 
   <h2>Who made each part</h2>
   <p>A small sign after a translation or a note says where it came from.</p>
@@ -31,7 +46,7 @@
     <dt><span class="mn-src"><span class="src-m">dm</span></span></dt><dd><b>Democritus Minor</b> (nineteenth century): Burton’s sidenotes that Gowland left out, from Karl Hagen’s Project Gutenberg text (no. 10800). They are off until you switch them on.</dd>
     <dt><span class="mn-src"><span class="src-m">w</span></span></dt><dd><b>Webster’s dictionary</b> (1913): meanings of old words, the sense for each sentence chosen by a language model ({{ gloss_model }}).</dd>
     <dt><span class="mn-src"><span class="src-m">kjv</span></span></dt><dd><b>The King James Bible</b>, from Project Gutenberg (nos. 10 and 124). Burton sometimes follows the Vulgate’s numbering of the Psalms.</dd>
-    <dt><span class="prov" role="img" tabindex="0" aria-label="Sign of a language model’s work" title="On a page, this names the model, the prompt and the date"></span></dt><dd><b>A language model</b>: translations, references and notes that no person has checked unless the sign says so. Point at the sign to see which model, and when.</dd>
+    <dt><span class="prov" role="img" tabindex="0" aria-label="Sign of a language model’s work" title="On a page, this names the model, the prompt and the date"></span></dt><dd><b>A language model</b>: translations, references and notes that no person has checked unless the sign says so. Point at the sign to see which model, and when. <i>{{ views.VIEWS[1][1] }}</i> leaves all of these out, except a translation where no person has made one, and that waits behind a click.</dd>
   </dl>
   <p>Burton often quotes from memory, and names the wrong author. So the source of a quotation is given in one of three ways: <i>Burton cites</i> repeats what he says; <i>probably</i> is a reasoned guess; <i>source</i> means the words were found in that work.</p>
 

@@ -1656,8 +1656,18 @@ html:not([data-view="quiet"], [data-view="print"]) .view-toggle .vi-full { displ
 @media (min-width: 1100px) { .quiet .unit .mn-q { display: none !important; } }
 .quiet .unit .ic-m { display: none; } /* his citations stay in his sentence as he wrote them */
 .quiet .unit :not(.cx) > .cx-b { display: inline; }
+/* nothing a model wrote (owner, 2026-12-29); Burton's reference as he wrote it, where only a model has written it out */
+.quiet .by-model:not(.cx) { display: none !important; }
+.quiet .cx.by-model > .cx-b { display: inline; } .quiet .cx.by-model > .cx-e { display: none; }
+.quiet .unit a.nm-x { cursor: inherit; }
+/* a model's verse beside the Latin: Burton gives his own next, or the English comes with the passage after it */
+.quiet .fp-facing:is(.st-full, .st-paraphrase, .fp-covered):has(> .ftr[data-src="machine"]) { grid-template-columns: minmax(0, 1fr); }
+.quiet .fp-facing:is(.st-full, .st-paraphrase, .fp-covered) > .ftr[data-src="machine"] { display: none; }
+.quiet .sidenote .fo.q-la { text-decoration: underline dotted var(--muted) 1px; text-underline-offset: 0.24em; cursor: pointer; }
+.q-card .sn-tr { display: block; }
+.quiet .sp-pane-body .draft { display: none; }
 .quiet .unit a.nm { text-decoration-line: none; cursor: pointer; }
-.quiet .unit a.nm:is(:hover, :focus-visible) { text-decoration-line: underline; }
+.quiet .unit a.nm:not(.nm-x):is(:hover, :focus-visible) { text-decoration-line: underline; }
 .quiet .unit .mref[role]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .quiet .q-can { cursor: pointer; }
 /* colour in the text says one thing here: the English of these words is in the margin */
@@ -1689,8 +1699,6 @@ html:not([data-view="quiet"], [data-view="print"]) .view-toggle .vi-full { displ
 @media print { .q-card { display: none !important; } }
 
 /* ------------------------------------------------------------ the front page's other leaves, Contents, About (owner, 2026-12-29) */
-.front-leaves { margin: 0.95em 0 0; max-width: 34em; font-size: 0.94em; line-height: 1.5; color: var(--muted); }
-.front-leaves a { color: inherit; text-decoration-color: var(--rule); } .front-leaves a:hover { color: var(--accent); }
 .opt-mb-o { color: var(--la); font-variant-caps: all-small-caps; letter-spacing: 0.05em; }
 
 .landing.contents-page { max-width: 46rem; }
@@ -1725,7 +1733,16 @@ html:not([data-view="quiet"], [data-view="print"]) .view-toggle .vi-full { displ
 .ab-sign .ic { width: 1.1em; height: 1.1em; vertical-align: -0.18em; } .ab-sign .ic :is(.vi-quiet, .vi-print) { display: none; }
 .ab-signs { display: grid; grid-template-columns: 4rem 1fr; gap: 0.45rem 0.9rem; margin: 0.6rem 0 1rem; }
 .ab-signs dt { text-align: right; } .ab-signs dd { margin: 0; } .ab-signs b { font-weight: 600; }
+.ab-kinds { display: grid; grid-template-columns: 9.2rem 1fr; gap: 0.75rem 1.1rem; margin: 0.9rem 0 1.1rem; }
+.ab-kinds dt { display: flex; align-items: baseline; gap: 0.55rem; } .ab-kinds dd { margin: 0; }
+.ab-sw { flex: 0 0 auto; width: 0.62rem; height: 0.62rem; border-radius: 2px; }
+.ab-deg { width: 0.62rem; height: auto; text-align: center; }
+.ab-x { display: block; margin-top: 0.2rem; padding-left: 0.7rem; border-left: 2px solid var(--ab-c, var(--rule)); font-size: 0.88em; line-height: 1.4; color: var(--note-ink); }
+.ab-lem { color: var(--ab-c); }
+.ab-x-burton { --ab-c: var(--accent); } .ab-x:is(.ab-x-trans, .ab-x-own) { --ab-c: var(--la); color: var(--la); } .ab-x-gloss { --ab-c: var(--k-gloss); }
+.ab-x-expl { --ab-c: var(--k-expl); } .ab-x:is(.ab-x-source, .ab-x-cites) { --ab-c: var(--k-cite); } .ab-x-bible { --ab-c: var(--k-bible); }
 .ab-ways { list-style: none; margin: 0.4rem 0; padding: 0; } .ab-ways li { margin: 0.3rem 0; }
 @media (max-width: 34rem) { .ab-views { grid-template-columns: 1fr; gap: 0.9rem; } .ab-views li { display: grid; grid-template-columns: 6.5rem 1fr; gap: 0 1rem; align-items: center; }
   .ab-views svg { grid-row: 1 / span 2; margin: 0; } .ab-views b { align-self: end; } .ab-views span { align-self: start; }
+  .ab-kinds { grid-template-columns: 1fr; gap: 0.1rem; } .ab-kinds dd { margin: 0 0 0.75rem 1.17rem; }
   .ab-signs { grid-template-columns: 3.2rem 1fr; } .ct-n { flex-basis: 5.6rem; } }
