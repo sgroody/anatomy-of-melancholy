@@ -424,6 +424,7 @@ if (hairlineBar && article) {
 // Gowland's notes), in reading order; each is laid out beside its anchor by the same pass.
 const markers = [...document.querySelectorAll("a.nref, span.mref")];
 const canPopover = typeof HTMLElement.prototype.showPopover === "function";
+if (canPopover) body.classList.add("can-sheet");
 const opened = new WeakSet(); // notes the reader opened to read whole
 const FOLD_LINES = 4, FOLD_SHORT = 2, FOLD_ONE = 1; // how many lines a shortened note keeps
 let openNote = null;
@@ -612,6 +613,7 @@ function layoutNotes() {
     return;
   }
   closeNote(false);
+  document.querySelectorAll(".fp.pinned").forEach((f) => f.classList.remove("pinned"));
   article.classList.add("sn-laid");
   // The browser lays the page out a fixed number of times, not once per note (M8: the longest page took 1.4 s):
   // (1) every note into the margin, unshortened; (2) read every marker's place and every note's height, which do not
@@ -1095,6 +1097,7 @@ function openSheet(items, y) {
     !(n.classList.contains("mn-gl") && !body.classList.contains("show-glosses")));
   if (!items.length) return;
   closeNote(false);
+  document.querySelectorAll(".fp.pinned").forEach((f) => f.classList.remove("pinned"));
   if (!sheet) {
     sheet = document.createElement("div");
     sheet.className = "note-sheet";
@@ -1212,12 +1215,16 @@ for (const fp of document.querySelectorAll(".fp")) {
     s.addEventListener("mouseenter", () => link(true));
     s.addEventListener("mouseleave", () => link(false));
   });
-  // touch: tap pins the gloss; in English mode tap reveals the original
+  // touch: tap pins the gloss only when neither the margin layout nor the bottom panel handles this passage;
+  // in English mode tap reveals the original
   fp.addEventListener("click", (ev) => {
-    if (ev.target.closest("a")) return;
+    if (ev.target.closest("a, button, .ft")) return;
     if (body.classList.contains("mode-english")) fp.classList.toggle("show-orig");
-    else if (body.classList.contains("mode-gloss") && (!body.classList.contains("mn-on") || fp.closest(".sidenote"))) {
-      fp.classList.toggle("pinned");
+    else if (body.classList.contains("mode-gloss") && !canPopover && !body.classList.contains("mn-on") &&
+      !body.classList.contains("text-only") && !inQuiet() && !fp.classList.contains("fp-facing")) {
+      const was = fp.classList.contains("pinned");
+      document.querySelectorAll(".fp.pinned").forEach((f) => f.classList.remove("pinned"));
+      if (!was) fp.classList.add("pinned");
     }
   });
   const ft = fp.querySelector(":scope > .ft");
@@ -1231,6 +1238,10 @@ for (const fp of document.querySelectorAll(".fp")) {
     });
   }
 }
+document.addEventListener("click", (ev) => {
+  const inside = ev.target.closest?.(".fp.pinned");
+  document.querySelectorAll(".fp.pinned").forEach((f) => { if (f !== inside) f.classList.remove("pinned"); });
+});
 
 // A long note between facing columns (stage 9) is shortened; "more" opens it, "less" shuts it.
 document.addEventListener("click", (ev) => {

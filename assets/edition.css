@@ -352,7 +352,7 @@ blockquote .hoisted > .nref { position: relative; top: 1.05em; margin-left: -1em
 .mn-on .unit .fo:is([lang="it"], [lang="fr"], [lang="es"], [lang="de"], [lang="nl"]) { color: var(--modern); }
 .mn-on .fo { text-decoration: none; cursor: inherit; }
 /* in the margin layout a passage's translation is its card, not a box over the text */
-.mn-on.mode-gloss .unit .fp:hover > .ft, .mn-on.mode-gloss .unit .fp:focus-within > .ft { display: none; }
+.mn-on.mode-gloss .unit .fp:is(:hover, :focus-within, .pinned) > .ft { display: none; }
 /* a note and the words it is on, lit together; a click pins them */
 ::highlight(note-words) { background-color: var(--hot); }
 .sidenote.hot, .mn.hot { background: var(--hot); border-radius: 2px; }
@@ -369,10 +369,10 @@ blockquote .hoisted > .nref { position: relative; top: 1.05em; margin-left: -1em
 /* Latin in Burton's own notes: its preferred translation after the note, one line each, in the same colour; the
    note's own box over the Latin is not used in the margin layout */
 .sn-tr { display: none; }
-.mn-on.mode-gloss .unit .sn-tr, .sidenote[popover] .sn-tr { display: block; margin-top: 0.1em; }
+.mn-on.mode-gloss .unit .sn-tr, .sidenote[popover] .sn-tr, .note-sheet .sn-tr { display: block; margin-top: 0.1em; }
 .sn-tr .mn-tx { color: var(--tr-ink, var(--la)); }
 .sn-tr[data-lang="grc"] { --tr-ink: var(--grc); } .sn-tr[data-lang="enm"] { --tr-ink: var(--enm); }
-.mn-on.mode-gloss .unit .sidenote .fp:hover > .ft, .mn-on.mode-gloss .unit .sidenote .fp:focus-within > .ft { display: none; }
+.mn-on.mode-gloss .unit .sidenote .fp:is(:hover, :focus-within, .pinned) > .ft { display: none; }
 .mn-on .unit .sidenote .fo[lang="la"] { color: var(--la); }
 .sn-more { white-space: nowrap; width: auto; }
 .cx-e a.cx-a { text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
@@ -1568,12 +1568,11 @@ body.no-hairline .chapter-hairline, body.text-only .chapter-hairline { display: 
 .note-sheet .mn-more { margin-top: 0; }
 .note-sheet .mn-more, .note-sheet .mn-more > summary { display: block; float: none; width: auto; margin-left: 0; }
 .note-sheet .mn-more > summary { width: fit-content; min-height: 1.6em; font-size: 0.9em; white-space: nowrap; color: var(--muted); }
+/* the bottom panel replaces the old hanging translation boxes on narrow screens regardless of hover capability */
+.can-sheet.mode-gloss .unit .fp:is(:hover, :focus-within, .pinned) > .ft,
+.mode-gloss .note-sheet .fp:is(:hover, :focus-within, .pinned) > .ft { display: none; }
 @media (max-width: 1099px) {
-  /* the panel is in place of the box that hung from the words */
   .sheet-open.mode-gloss .unit .fp > .ft { display: none; }
-}
-@media (max-width: 1099px) and (hover: none) {
-  .mode-gloss .unit .fp.has-card:is(:hover, :focus-within, .pinned) > .ft { display: none; }
 }
 @media (max-width: 40rem) {
   /* a narrow column: even word spaces, verse near the edge, its words never broken */
