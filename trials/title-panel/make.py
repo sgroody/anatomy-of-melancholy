@@ -4,7 +4,7 @@
 # ///
 # ruff: noqa: E501
 """The front page with the engraving's middle panel treated as any other: pointing at it puts the panel's words where
-the stanzas stand, instead of magnifying it. Five ways of setting those words, to compare (mock-ups, 2026-12-29).
+the stanzas stand, instead of magnifying it. Seven ways of setting those words, to compare (mock-ups, 2026-12-29).
 
     uv run --no-project trials/title-panel/make.py [path to the repository that holds the built site and the fonts]
 
@@ -146,11 +146,19 @@ leaves = ('<div class="leaf">' + rows(("the", "The"), ("cap c1", "Anatomy of"), 
           + '</div><div class="leaf">'
           + rows(("it", T["philos"]), ("it", T["histor"]), ("by1", "By."), ("dj", "Democritus Junior."), ("it", T["with"]),
                  ("it", T["to"]), ("it", T["third"]), ("it", T["augmented"]), ("it mo", T["omne"])) + "</div>")
+column = rows(("cap", f"{NAME}."), ("it", T["what"]), ("it", T["symptomes"]), ("ro", T["three"]), ("ro", T["sections"]),
+              ("it", T["philos"]), ("it", T["histor"]), ("dj", "<span>By</span> Democritus Junior."), ("it", T["with"]),
+              ("it", T["to"]), ("it", T["third"]), ("it", T["augmented"]), ("it mo", T["omne"]))
+joined = rows(("cap", f"{NAME}."), ("it", T["what"]), ("it", T["symptomes"]), ("ro", two("three", "sections")),
+              ("it", two("philos", "histor")), ("dj", "<span>By</span> Democritus Junior."), ("it", T["with"]),
+              ("it", T["to"]), ("it", T["third"]), ("it", T["augmented"]), ("it mo", T["omne"]))
 plain = re.sub(r"<[^>]+>", "", " ".join(verse))
 plate = f'<div role="img" aria-label="{NAME}. {plain}"><div class="pl pl-h"></div><div class="pl pl-b"></div></div>'
 
 VARIANTS = [("A", "as a poem", poem), ("B", "the engraver’s order", ordered), ("C", "the engraver’s flourishes", poem),
-            ("D", "line for line, on two leaves", leaves), ("E", "the engraver’s own letters", plate)]
+            ("D", "line for line, on two leaves", leaves), ("E", "the engraver’s own letters", plate),
+            ("F", "line for line, in one column", column),
+            ("G", "one column, two pairs of lines joined", joined)]
 
 # ---------------------------------------------------------------- the typeface with the flourishes the site leaves out
 faces = ""
@@ -189,6 +197,15 @@ STYLE = faces + f"""
 .tp-D :is(.the, .cap) {{ text-transform: uppercase; color: var(--accent); line-height: 1.12; letter-spacing: 0.07em; }}
 .tp-D .the {{ font-size: 1.15em; }} .tp-D .c1 {{ font-size: 1.95em; }} .tp-D .c2 {{ font-size: 1.8em; margin-bottom: 0.22em; }}
 .tp-D .dj {{ font-size: 1.42em; line-height: 1.12; letter-spacing: 0.02em; }} .tp-D .by1 {{ line-height: 1.15; }}
+/* F: D's lines in a single column, the title on one line, set close to stand no taller than a poem; G: two pairs of
+   lines joined, which leaves room for D's size of type */
+:is(.tp-F, .tp-G) {{ width: max-content; font-family: var(--fl); text-align: center; white-space: nowrap; }}
+.tp-F {{ font-size: 0.84em; line-height: 1.105; }} .tp-G {{ font-size: 0.88em; line-height: 1.24; }}
+:is(.tp-F, .tp-G) :is(.it, .dj) {{ font-style: italic; font-feature-settings: "swsh"; }}
+:is(.tp-F, .tp-G) .ct {{ font-feature-settings: "swsh", "dlig"; }}
+:is(.tp-F, .tp-G) .cap {{ text-transform: uppercase; color: var(--accent); font-size: 1.25em; line-height: 1.3; letter-spacing: 0.1em; }}
+:is(.tp-F, .tp-G) .dj {{ font-size: 1.3em; line-height: 1.15; letter-spacing: 0.02em; }} :is(.tp-F, .tp-G) .dj span {{ font-size: 0.77em; }}
+:is(.tp-F, .tp-G) .mo {{ margin-top: 0.15em; }}
 /* E: Le Blon's lettering, lifted from the plate and coloured by the page */
 .tp-E {{ width: 34.5em; }}
 .pl {{ -webkit-mask: var(--m) center / 100% 100% no-repeat; mask: var(--m) center / 100% 100% no-repeat; background: var(--ink); }}
