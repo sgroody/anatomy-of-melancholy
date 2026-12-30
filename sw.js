@@ -1,5 +1,5 @@
 // Service worker: precache the whole edition on first visit so it reads offline.
-const VERSION = "private-2bb820183831";
+const VERSION = "private-206fb8478999";
 const FILES = [
  "./",
  "1.1.1.1/",
