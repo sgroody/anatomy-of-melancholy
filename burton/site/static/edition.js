@@ -2085,34 +2085,6 @@ if (stanzaBox) {
     });
   }
 }
-// AB-3 A: The engraving's title panel wakes gently after a 280ms dwell at 1.72x with radial vignette
-const frontMap = document.querySelector(".front .fs-map");
-const titleZone = frontMap?.querySelector(".fs-title");
-if (frontMap && titleZone) {
-  let zoomTimer = 0;
-  const dwellMs = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 280;
-  titleZone.addEventListener("mouseenter", () => {
-    if (touchOrNarrow()) return;
-    clearTimeout(zoomTimer);
-    zoomTimer = setTimeout(() => frontMap.classList.add("fs-zoomed"), dwellMs);
-  });
-  titleZone.addEventListener("mouseleave", () => clearTimeout(zoomTimer));
-  frontMap.addEventListener("mouseleave", () => {
-    clearTimeout(zoomTimer);
-    frontMap.classList.remove("fs-zoomed");
-  });
-  titleZone.addEventListener("click", (ev) => {
-    clearTimeout(zoomTimer);
-    if (touchOrNarrow()) {
-      ev.preventDefault();
-      ev.stopPropagation();
-      frontMap.classList.toggle("fs-zoomed");
-    }
-  });
-  document.addEventListener("click", (ev) => {
-    if (!frontMap.contains(ev.target)) frontMap.classList.remove("fs-zoomed");
-  });
-}
 // ---------------------------------------------------------------- facing translations (stage 4)
 // A Latin poem of the front matter with Gowland's translation beside it (private build): his page is fetched and
 // set in a second column; Burton's notes then open as pop-ups, the margins being taken.

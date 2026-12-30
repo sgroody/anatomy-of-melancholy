@@ -818,17 +818,9 @@ main:has(> .front) { max-width: 108rem; } /* room for the word to a new reader b
   min-height: 100vh; box-sizing: border-box; padding: 1rem 0; }
 .front .front-eng { position: sticky; top: 1rem; margin: 0; }
 .front .front-eng img, .front .fs-map img { max-height: calc(100vh - 2rem); width: auto; max-width: 100%; }
-/* the title panel magnified within the engraving while the pointer rests on it (owner, 2026-11-21) */
-.fs-title { position: absolute; z-index: 1; cursor: zoom-in; }
 .front .fs-map { overflow: hidden; vertical-align: top; } /* no baseline gap under it: the page is one screen, no scroll bar */
 .front .front-eng { line-height: 0; }
-.front .fs-map img { transform-origin: var(--zx, 50%) var(--zy, 50%); }
-.front .fs-map::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.45s ease;
-  background: radial-gradient(circle at 50% 48%, transparent 46%, rgb(0 0 0 / 0.28) 100%); }
-.front .fs-map.fs-zoomed::after { opacity: 1; }
-@media (prefers-reduced-motion: no-preference) { .front .fs-map img { transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1); } }
-.front .fs-map.fs-zoomed img { transform: translate(calc(50% - var(--zx)), calc(50% - var(--zy))) scale(var(--zs)); }
-.front .fs-map.fs-zoomed :is(.fs-panel, .fs-title) { visibility: hidden; }
+.front .fs-panel[data-st="title"] { cursor: default; } /* title panel shows its words on hover, does nothing on click (owner, 2026-12-29) */
 /* the side: the title, two sentences, the way in, the stanza, one line of links at the foot (owner, 2026-12-29). Its type is
    sized by the window's height as well as the reader's choice, so the front page is one screen at any type size */
 .front-side { font-size: min(1.12em, 2.35vh); display: flex; flex-direction: column; box-sizing: border-box; max-width: 52rem;

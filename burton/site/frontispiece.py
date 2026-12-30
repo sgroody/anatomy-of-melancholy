@@ -40,13 +40,13 @@ def label() -> str:
 
 
 def figure_html(src: str, alt: str, w: int, h: int, argument_href: str, *, here: bool,
-                caption: str | None = "", zoom_title: bool = False) -> str:
+                caption: str | None = "", title_panel: bool = False) -> str:
     """The engraving with one link per panel. `argument_href` is the Argument page ("" when this is
     it). `here` gives each panel an id, so a stanza can link back to it. `caption` (HTML) opens the
     figure's caption, with the machine's label for the panels' outlines; None leaves the caption out (the front page:
     owner, 2026-11-21, "no diamond at all on the front page, it's clutter"; the label stands on the Argument page,
-    where the panels lead, and in About). `zoom_title` adds a zone over the title panel, which the script magnifies
-    within the engraving's bounds while the pointer rests on it (the front page, owner 2026-11-21)."""
+    where the panels lead, and in About). `title_panel` adds the central engraved title as a non-clickable panel on
+    the front page so pointing at it shows its words in the stanza slot (owner, 2026-12-29)."""
     data = load()
     nums = stanza_numbers()
     W, H = data["size"]
@@ -65,16 +65,15 @@ def figure_html(src: str, alt: str, w: int, h: int, argument_href: str, *, here:
         links.append(f'<a class="fs-panel"{pid} href="{attr(argument_href)}#{attr(st)}" data-st="{attr(st)}" '
                      f'style="{style}" '
                      f'aria-label="{attr(name)}"><span class="fs-n" aria-hidden="true">{pn["n"]}</span></a>')
-    zone, zvars = "", ""
-    if zoom_title and data.get("title"):
-        x, y, tw, th = data["title"]
-        s = min(1.72, W / tw, H / th)  # gentle 1.72x loupe without snapping too hard
-        cx, cy = 100 * (x + tw / 2) / W, 100 * (y + th / 2) / H
-        zvars = f' style="--zx:{cx:.2f}%;--zy:{cy:.2f}%;--zs:{s:.3f}"'
-        zone = (f'<span class="fs-title" aria-hidden="true" style="left:{100 * x / W:.2f}%;top:{100 * y / H:.2f}%;'
-                f'width:{100 * tw / W:.2f}%;height:{100 * th / H:.2f}%"></span>')
+    zone = ""
+    if title_panel and data.get("title"):
+        t = data["title"]
+        x, y, tw, th = t["rect"]
+        style = (f"left:{100 * x / W:.2f}%;top:{100 * y / H:.2f}%;"
+                 f"width:{100 * tw / W:.2f}%;height:{100 * th / H:.2f}%")
+        zone = f'<span class="fs-panel" data-st="title" style="{style}"></span>'
     cap = "" if caption is None else f'<figcaption class="fs-label">{caption} {prov(label())}</figcaption>'
-    return (f'<div class="fs-map"{zvars}><img src="{attr(src)}" alt="{attr(alt)}" width="{w}" height="{h}" '
+    return (f'<div class="fs-map"><img src="{attr(src)}" alt="{attr(alt)}" width="{w}" height="{h}" '
             f'decoding="async">{zone}{"".join(links)}</div>{cap}')
 
 
@@ -126,9 +125,10 @@ def stanzas_html(glosses: dict | None = None, hint: str = "") -> str:
     (Democritus Abderites, old Democritus under his tree) shown to begin with (owner, 2026-11-21). When `glosses`
     is None (AB-2 B), sets the verse full-width without side margin notes and places `hint` gently beside the
     first stanza's heading."""
+    data = load()
     root = etree.parse(str(paths.TEXT / "argument.xml")).getroot()
-    names = {pn["stanza"]: [] for pn in load()["panels"]}
-    for pn in load()["panels"]:
+    names = {pn["stanza"]: [] for pn in data["panels"]}
+    for pn in data["panels"]:
         names[pn["stanza"]].append(pn["name"])
     out = []
     for lg in root.iter(T("lg")):
@@ -157,6 +157,13 @@ def stanzas_html(glosses: dict | None = None, hint: str = "") -> str:
                    f'{esc(" and ".join(names[sid]))}</p>'
                    f'<p class="fs-st-l">{"<br>".join(lines)}</p></div>'
                    f'<div class="fs-st-side">{"".join(side)}</div></div>')
+    title = data.get("title")
+    if isinstance(title, dict) and title.get("lines"):
+        tlines = [f'<span lang="{attr(ln["lang"])}">{esc(ln["text"])}</span>' if isinstance(ln, dict) else esc(ln)
+                  for ln in title["lines"]]
+        out.append(f'<div class="fs-st" data-st="title" hidden><div class="fs-st-main">'
+                   f'<p class="fs-st-h">{esc(title["name"])}</p>'
+                   f'<p class="fs-st-l">{"<br>".join(tlines)}</p></div></div>')
     return "".join(out)
 
 

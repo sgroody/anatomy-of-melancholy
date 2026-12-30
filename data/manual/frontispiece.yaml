@@ -5,9 +5,24 @@
 # text itself is never copied here; the site takes it from data/text/argument.xml.
 # Stanzas 8 and 9 are one verse group ("8 9 Borage and Hellebore fill two scenes"), so two panels
 # share it. The centre panel (the printed title) and the imprint below it have no stanza.
-# The title panel (the printed title, between panels 2 and 3 above it, 4 and 5 beside it, 10 below), magnified on the
-# front page while the pointer rests on it (owner, 2026-11-21); its edges are those of its neighbours above.
-title: [292, 505, 563, 757]
+# The centre panel (the engraved title, between panels 2 and 3 above it, 4 and 5 beside it, 10 below):
+# its edges are those of its neighbours above. On the front page, pointing at it shows its engraved
+# words in the stanza slot, set like a poem, and clicking does nothing (owner, 2026-12-29; replaces
+# the 2026-11-21 loupe). The imprint below it stays inactive.
+title:
+  name: "The Anatomy of Melancholy"
+  rect: [292, 505, 563, 757]
+  provenance: {by: machine, model: claude-opus-5-6, date: "2026-12-29", status: machine-draft,
+               method: "transcribed from pg003.png as engraved"}
+  lines:
+    - "What it is, With all the Kinds causes,"
+    - "symptomes, prognostickes, & seuerall cures of it."
+    - "In three Partitions, with their severall Sections, members & subſections."
+    - "Philosophically, Medicinally, Historically, opened & cut vp."
+    - "By Democritus Junior."
+    - "With a Satyricall Preface, Conducing to the following Discourse."
+    - "The thirde Edition, corrected and augmented by the Author."
+    - {text: "Omne tulit punctum, qui miscuit vtile dulci.", lang: la}
 image: pg003.png
 size: [1151, 1900]
 provenance: {by: machine, model: claude-opus-5-5, date: "2026-11-03", status: machine-draft,

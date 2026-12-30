@@ -554,7 +554,7 @@ def build(units: list[str] | None, *, profile: str) -> dict:
     if "argument" in book.pages:
         # no caption and no machine's sign on the front page (owner, 2026-11-21); the Argument page carries the label
         front_map = Markup(frontispiece.figure_html(*front, "argument/", here=False, caption=None,
-                                                       zoom_title=True))
+                                                       title_panel=True))
         # AB-2 B: pure full-width verse on the front page with a quiet stanza eyebrow hint
         stanzas = Markup(frontispiece.stanzas_html(None, "point at a panel to change"))
     # the three synopses on the contents page, folded; resting on a Partition's name opens it onto its sheets (owner,

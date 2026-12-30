@@ -163,13 +163,20 @@ def test_r10_ab_picks_templates_and_glossary_chips():
     assert '<span class="sb-uid">1.1.1.1</span>' in badge
     assert 'class="sb-step syn-node"' in badge
 
-    # AB-2 B & AB-3 A: full-width front-page verse + eyebrow hint, zoom cap 1.72
+    # AB-2 B & front-page title panel (owner, 2026-12-29: choice A, as engraved, no click, no zoom)
     stz = frontispiece.stanzas_html(None, "point at a panel to change")
     assert "fs-st-hint" in stz
     assert "fs-st-side" not in stz
+    assert 'data-st="title"' in stz
+    assert "symptomes, prognostickes, &amp; seuerall cures of it." in stz
+    assert "subſections." in stz
+    assert '<span lang="la">Omne tulit punctum, qui miscuit vtile dulci.</span>' in stz
     fig = frontispiece.figure_html("assets/images/pg003.png", "Frontispiece", 1151, 1900, "argument/",
-                                   here=False, caption=None, zoom_title=True)
-    assert "--zs:1.720" in fig
+                                   here=False, caption=None, title_panel=True)
+    assert '<span class="fs-panel" data-st="title"' in fig
+    assert "fs-title" not in fig and "--zs:" not in fig
+    ejs = (paths.ROOT / "burton" / "site" / "static" / "edition.js").read_text(encoding="utf-8")
+    assert "fs-zoomed" not in ejs and "fs-title" not in ejs
 
     # The front page is one way in (owner, 2026-12-28); the rest is on the contents page, the praise in About
     tpls = paths.ROOT / "burton" / "site" / "templates"
