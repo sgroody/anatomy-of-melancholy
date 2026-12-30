@@ -243,28 +243,45 @@ def keyboard_check(profile: str = "private") -> Result:
         step(closed and focused(pg).startswith("a#ref-"), f"Esc should close the note and refocus its marker, got {focused(pg)}")
         ctx.close()
 
-        # 2b. a phone: a tap on a foreign passage opens one panel with its translation, in place of the box (2026-12-29)
-        ctx = b.new_context(viewport={"width": 390, "height": 800}, has_touch=True, is_mobile=True, service_workers="block")
-        pg = ctx.new_page()
-        pg.goto(base + unit)
-        pg.wait_for_timeout(400)
-        spot = pg.evaluate("""() => { const f = [...document.querySelectorAll('.unit p .fp')].find((e) =>
-            !e.closest('.sidenote') && document.getElementById('mt-' + e.dataset.fid) && e.querySelector('.fo').getClientRects().length);
-            if (!f) return null; f.scrollIntoView({block: 'center', behavior: 'instant'});
-            const r = f.querySelector('.fo').getClientRects()[0]; return [r.left + r.width / 2, r.top + r.height / 2]; }""")
-        if spot:
-            pg.touchscreen.tap(*spot)
+        # 2b. a phone (both hover:none and hover:hover devices like stylus phones): tapping foreign passages opens one
+        # panel at the foot of the screen, and tapping away dismisses it without revealing obsolete hanging .ft pop-ups
+        for label, ctx_opts, use_touch in (
+            ("phone", dict(viewport={"width": 390, "height": 800}, has_touch=True, is_mobile=True), True),
+            ("narrow-hover", dict(viewport={"width": 390, "height": 800}), False),
+        ):
+            ctx = b.new_context(**ctx_opts, service_workers="block")
+            pg = ctx.new_page()
+            pg.goto(base + unit)
             pg.wait_for_timeout(400)
-            boxes = "[...document.querySelectorAll('.unit .fp > .ft')].filter((e) => e.offsetHeight).length"
-            step(pg.evaluate("""() => { const s = document.querySelector('.note-sheet:popover-open');
-                 const r = s?.getBoundingClientRect(); return !!s && s.innerText.trim().length > 5 && r.left >= 0
-                 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1; }"""),
-                 "a tap on a foreign passage should open the panel at the foot of the screen")
-            step(pg.evaluate(boxes) == 0, "no translation box should hang over the text while the panel is open")
-            pg.keyboard.press("Escape")
-            pg.wait_for_timeout(200)
-            step(not pg.evaluate("!!document.querySelector('.note-sheet:popover-open')"), "Esc should close the panel")
-        ctx.close()
+            spots = pg.evaluate("""() => {
+                const fps = [...document.querySelectorAll('.unit p .fp')].filter((e) =>
+                    !e.closest('.sidenote') && document.getElementById('mt-' + e.dataset.fid)
+                    && e.querySelector('.fo').getClientRects().length).slice(0, 2);
+                if (!fps.length) return [];
+                fps[0].scrollIntoView({block: 'center', behavior: 'instant'});
+                return fps.map((f) => {
+                    const r = f.querySelector('.fo').getClientRects()[0];
+                    return [r.left + r.width / 2, r.top + r.height / 2];
+                }).filter(([, y]) => y > 0 && y < innerHeight - 60);
+            }""")
+            if spots:
+                tap = pg.touchscreen.tap if use_touch else pg.mouse.click
+                boxes = "[...document.querySelectorAll('.unit .fp > .ft, .note-sheet .fp > .ft')].filter((e) => e.offsetHeight).length"
+                for xy in spots:
+                    tap(*xy)
+                    pg.wait_for_timeout(300)
+                step(pg.evaluate("""() => { const s = document.querySelector('.note-sheet:popover-open');
+                     const r = s?.getBoundingClientRect(); return !!s && s.innerText.trim().length > 5 && r.left >= 0
+                     && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1; }"""),
+                     f"{label}: tapping a foreign passage should open the panel at the foot of the screen")
+                step(pg.evaluate(boxes) == 0, f"{label}: no translation box should hang over the text while the panel is open")
+                tap(8, 8)
+                pg.wait_for_timeout(250)
+                step(not pg.evaluate("!!document.querySelector('.note-sheet:popover-open')"),
+                     f"{label}: tapping away should close the panel")
+                step(pg.evaluate(boxes) == 0 and pg.evaluate("document.querySelectorAll('.fp.pinned').length") == 0,
+                     f"{label}: dismissing the panel should leave no hanging translation boxes or pinned passages")
+            ctx.close()
 
         # 3. settings page: choices persist across pages and reloads; reset restores defaults
         ctx, pg = new_page(b)
